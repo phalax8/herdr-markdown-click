@@ -47,7 +47,9 @@ test("visor-markdown:R2.4 se descarta lo que queda fuera de la carpeta", () => {
 });
 
 test("de los ficheros seguidos se descartan los que una copia parcial no ha extraído", () => {
-  assert.deepEqual(checkedOut(["H a.md", "S fuera/b.md", "M S c.md"]), ["a.md", "S c.md"]);
+  const tagged = ["H a.md", "S fuera/b.md", "M S c.md"];
+  assert.deepEqual(checkedOut(tagged, true), ["a.md", "S c.md"]);
+  assert.deepEqual(checkedOut(tagged, false), ["a.md", "fuera/b.md", "S c.md"]);
 });
 
 test("safe.directory es un error con su causa; los demás fallos indican una carpeta sin git", () => {
@@ -73,11 +75,11 @@ test("visor-markdown:R6.1 todas las órdenes de git son de solo lectura", async 
     return answer(command, args);
   };
   assert.deepEqual(await listMarkdown("/p"), { files: [], partial: false });
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 5);
   for (const { command, args, options } of calls) {
     assert.equal(command, "git");
     assert.deepEqual(args.slice(0, 3), ["--no-optional-locks", "-c", "core.fsmonitor=false"]);
-    assert.ok(["rev-parse", "ls-files"].includes(args[3]));
+    assert.ok(["rev-parse", "ls-files"].includes(args[3]) || args.slice(3, 6).join(" ") === "config --type=bool --get");
     assert.deepEqual(options, { cwd: "/p" });
   }
 });
@@ -174,6 +176,14 @@ test("visor-markdown:R6.1 listar no toca el índice de git ni los ficheros", asy
   const before = stamps();
   await listMarkdown(repo);
   assert.deepEqual(stamps(), before);
+});
+
+test("visor-markdown:R2.2 un fichero marcado a mano con skip-worktree sigue en la lista", async () => {
+  herdr.exec = real;
+  const copy = join(root, "marcado");
+  await git(root, "clone", "-q", repo, copy);
+  await git(copy, "update-index", "--skip-worktree", "README.md");
+  assert.ok(relatives((await listMarkdown(copy)).files).includes("README.md"));
 });
 
 test("visor-markdown:R2.2 una copia parcial solo lista lo que está en el disco", async () => {

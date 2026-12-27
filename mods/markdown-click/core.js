@@ -312,10 +312,12 @@ export function splitNul(output) {
 
 /**
  * Las rutas de `git ls-files -t` que están en el disco. Cada una lleva delante su marca y un
- * espacio; "S" es la de los ficheros que una copia parcial no ha extraído.
+ * espacio; "S" (skip-worktree) solo indica que el fichero falta si la copia es
+ * parcial: también se pone a mano para ocultar cambios de un fichero que sí está.
  * @param {string[]} tagged
+ * @param {boolean} sparse
  */
-export const checkedOut = (tagged) => tagged.filter((entry) => !entry.startsWith("S ")).map((entry) => entry.slice(2));
+export const checkedOut = (tagged, sparse) => tagged.filter((entry) => !(sparse && entry.startsWith("S "))).map((entry) => entry.slice(2));
 
 /**
  * Los `.md` de una carpeta a partir de rutas relativas a ella, con "/" como separador:
