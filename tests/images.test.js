@@ -55,6 +55,7 @@ test("visor-markdown:R3.1 no cambia los bloques de código", () => {
     "Texto:\n\n    ![a](b)\n    ![c](d)\n",
     "```\r\n![a](b)\r\n```\r\n",
     "```\n![sin cerrar](b)\n",
+    "- uno\n```md\n![a](b)\n```\n",
   ]) {
     assert.equal(withoutImages(text), text, JSON.stringify(text));
   }
@@ -79,6 +80,20 @@ test("visor-markdown:R3.1 no cambia el código en línea", () => {
   ]);
 });
 
+test("visor-markdown:R3.1 el código en línea no pasa de un bloque a otro", () => {
+  check([
+    ["- tecla ` abre\n- ![a](b) y `código`", "- tecla ` abre\n- [a](b) y `código`"],
+    ["# Tecla `\n![a](b) `", "# Tecla `\n[a](b) `"],
+    ["Tecla `\n---\n![a](b) `", "Tecla `\n---\n[a](b) `"],
+    ["> tecla `\n\n> ![a](b) `", "> tecla `\n\n> [a](b) `"],
+    ["tecla `\n> ![a](b) `", "tecla `\n> [a](b) `"],
+    ["| ` | ![a](b) ` |\n|---|---|\n| ` | ![c](d) ` |\n", "| ` | [a](b) ` |\n|---|---|\n| ` | [c](d) ` |\n"],
+    ["x | y\n--- | ---\n` | z\n![a](b) | `", "x | y\n--- | ---\n` | z\n[a](b) | `"],
+    ["una `línea\n![a](b)` y otra", "una `línea\n![a](b)` y otra"],
+    ["- uno\n```\nx\n```\n![a](b)", "- uno\n```\nx\n```\n[a](b)"],
+  ]);
+});
+
 test("visor-markdown:R3.1 respeta los escapes y no crea imágenes nuevas", () => {
   check([
     ["\\![a](b)", "\\![a](b)"],
@@ -93,7 +108,7 @@ test("visor-markdown:R3.1 respeta los escapes y no crea imágenes nuevas", () =>
 test("visor-markdown:R3.1 un texto enorme o muy anidado no bloquea la vista", () => {
   // Tiempo de CPU y no de reloj: no depende de lo ocupado que esté el equipo.
   const started = process.cpuUsage();
-  for (const piece of ["![", "[", "![a](", "`", "![a](b)", "!"]) withoutImages(piece.repeat(Math.floor(2 ** 17 / piece.length)) + "![");
+  for (const piece of ["![", "[", "![a](", "`", "![a](b)", "!", "|![a](b)", "- ![a](b)\n"]) withoutImages(piece.repeat(Math.floor(2 ** 17 / piece.length)) + "![");
   withoutImages("![".repeat(20000) + "](x)".repeat(20000));
   const { user, system } = process.cpuUsage(started);
   assert.ok((user + system) / 1000 < 3000);

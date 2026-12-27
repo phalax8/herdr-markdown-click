@@ -62,6 +62,10 @@ export function withoutImages(text) {
   let inList = false;
   let afterBlank = true;
   let indentedCode = false;
+  let inTable = false;
+  let lastDepth = 0;
+  // El código en línea no pasa de una celda a otra.
+  const tableRow = (row) => row.split(/(?<!\\)(?=\|)/).map((cell) => inlineWithoutImages(cell, references)).join("");
   for (const line of text.match(/[^\n]*\n|[^\n]+/g)) {
     const quote = /^(?: {0,3}> ?)*/.exec(line)[0];
     const depth = quote.split(">").length - 1;
@@ -82,11 +86,19 @@ export function withoutImages(text) {
       flush();
       output += line;
       afterBlank = true;
+      inTable = false;
       continue;
     }
+    if (depth !== lastDepth) {
+      flush();
+      inTable = false;
+    }
+    lastDepth = depth;
 
     const marker = /^[ \t]*(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)+/.exec(content)?.[0];
     if (marker && (inList || indent < 4)) {
+      flush();
+      inTable = false;
       inList = true;
       content = content.slice(marker.length);
     } else if (indent === 0 && afterBlank) {
@@ -102,11 +114,30 @@ export function withoutImages(text) {
     const open = /^[ \t]*(?:(`{3,})[^`]*|(~{3,}).*)$/s.exec(content);
     if (open && (inList || indent < 4)) {
       flush();
-      fence = { mark: open[1] ?? open[2], depth, inList };
+      // Sin sangría ni marcador, el bloque está fuera de la lista aunque la siga.
+      fence = { mark: open[1] ?? open[2], depth, inList: inList && (indent > 0 || Boolean(marker)) };
       output += line;
       continue;
     }
+    if (/^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?\s*$/.test(content) && content.includes("|") && paragraph) {
+      // La línea anterior era la cabecera de una tabla.
+      const header = paragraph.lastIndexOf("\n", paragraph.length - 2) + 1;
+      const row = paragraph.slice(header);
+      paragraph = paragraph.slice(0, header);
+      flush();
+      output += tableRow(row) + line;
+      inTable = true;
+      continue;
+    }
+    if (inTable) {
+      output += tableRow(line);
+      continue;
+    }
+    // Un encabezado, un subrayado o una línea divisoria no siguen en la línea de al lado.
+    const alone = /^[ \t]*(?:#{1,6}(?:\s|$)|([-=*_])(?:[ \t]*\1)*\s*$)/.test(content);
+    if (alone) flush();
     paragraph += line;
+    if (alone) flush();
   }
   flush();
   return output;
