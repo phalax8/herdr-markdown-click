@@ -1,5 +1,5 @@
 import { exec } from "herdr";
-import { detectRepository, markdownFiles, splitNul } from "./core.js";
+import { checkedOut, detectRepository, markdownFiles, splitNul } from "./core.js";
 import { messages } from "./messages.js";
 
 /** Solo lectura: git no refresca su índice ni arranca un monitor de ficheros. */
@@ -17,23 +17,29 @@ export async function listMarkdown(folder) {
   if (repository.kind === "blocked") throw new Error(messages.gitFailed(repository.detail));
   // Provisional: T8 recorre las carpetas sin git.
   if (repository.kind === "unversioned") throw new Error(messages.unversioned);
+  // -t marca lo que una copia parcial (sparse checkout) no tiene en el disco, que --deleted omite.
   const [tracked, untracked, deleted] = await Promise.all([
-    lsFiles(folder, "--cached", "--recurse-submodules"),
+    lsFiles(folder, "-t", "--cached", "--recurse-submodules"),
     lsFiles(folder, "--others", "--exclude-standard"),
     // Git no admite --recurse-submodules aquí: lo borrado dentro de un submódulo sigue en la lista.
     lsFiles(folder, "--deleted"),
   ]);
-  return { files: markdownFiles(folder, [...tracked, ...untracked], deleted), partial: false };
+  return { files: markdownFiles(folder, [...checkedOut(tracked), ...untracked], deleted), partial: false };
 }
 
 const git = (/** @type {string} */ folder, /** @type {string[]} */ ...args) => exec("git", [...READ_ONLY, ...args], { cwd: folder });
+
+const reason = (/** @type {unknown} */ error) => (error instanceof Error ? error.message : String(error));
+
+const gitInstalled = () => exec("git", ["--version"]).then(() => true, () => false);
 
 /** @param {string} folder */
 async function detect(folder) {
   try {
     return detectRepository(await git(folder, "rev-parse", "--is-inside-work-tree"));
-  } catch {
-    // Git no está instalado o no ha podido arrancar en la carpeta.
+  } catch (error) {
+    // Solo sin git se da por no versionada: con un tiempo agotado se podrían listar ficheros ignorados.
+    if (await gitInstalled()) throw new Error(messages.gitFailed(reason(error)));
     return /** @type {const} */ ({ kind: "unversioned" });
   }
 }
@@ -47,7 +53,7 @@ async function lsFiles(folder, ...options) {
   try {
     result = await git(folder, "ls-files", "-z", ...options, ...MARKDOWN);
   } catch (error) {
-    throw new Error(messages.gitFailed(error instanceof Error ? error.message : String(error)));
+    throw new Error(messages.gitFailed(reason(error)));
   }
   if (result.code !== 0) throw new Error(messages.gitFailed(result.stderr.trim() || messages.exitCode(result.code)));
   const paths = splitNul(result.stdout);

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { herdr } from "./herdr.js";
-import { detectRepository, markdownFiles, splitNul } from "../mods/markdown-click/core.js";
+import { checkedOut, detectRepository, markdownFiles, splitNul } from "../mods/markdown-click/core.js";
 
 const { listMarkdown } = await import("../mods/markdown-click/listing.js");
 
@@ -44,6 +44,10 @@ test("solo entran ficheros .md, con cualquier combinación de mayúsculas", () =
 test("visor-markdown:R2.4 se descarta lo que queda fuera de la carpeta", () => {
   assert.deepEqual(relatives(markdownFiles("/p", ["../a.md", "b/../../c.md", "/etc/d.md", "e..f/g..md"])), ["e..f/g..md"]);
   assert.deepEqual(relatives(markdownFiles("C:\\p", ["..\\a.md", "D:/b.md", "\\\\servidor\\c.md", "ok.md"])), ["ok.md"]);
+});
+
+test("de los ficheros seguidos se descartan los que una copia parcial no ha extraído", () => {
+  assert.deepEqual(checkedOut(["H a.md", "S fuera/b.md", "M S c.md"]), ["a.md", "S c.md"]);
 });
 
 test("safe.directory es un error con su causa; los demás fallos indican una carpeta sin git", () => {
@@ -85,7 +89,7 @@ test("si git falla, tarda demasiado o su salida llega cortada, rechaza con la ca
   await assert.rejects(listMarkdown("/p"), /código 3/);
   herdr.exec = repository(() => { throw new Error("timed out"); });
   await assert.rejects(listMarkdown("/p"), /Git no ha podido listar los ficheros: timed out/);
-  herdr.exec = repository(() => ({ code: 0, stdout: "a.md\0b.m", stderr: "" }));
+  herdr.exec = repository(() => ({ code: 0, stdout: "H a.md\0H b.m", stderr: "" }));
   await assert.rejects(listMarkdown("/p"), /cortada/);
 });
 
@@ -96,6 +100,17 @@ test("rechaza si git no se fía de la carpeta, si no está versionada o si no ha
   await assert.rejects(listMarkdown("/p"), /no es un repositorio git/);
   herdr.exec = async () => { throw new Error("program not found"); };
   await assert.rejects(listMarkdown("/p"), /no es un repositorio git/);
+});
+
+test("visor-markdown:R2.7 si la detección falla con git instalado, rechaza con la causa y no lista nada", async () => {
+  const calls = [];
+  herdr.exec = async (_command, args) => {
+    calls.push(args);
+    if (args[0] === "--version") return { code: 0, stdout: "git version 2", stderr: "" };
+    throw new Error("timed out");
+  };
+  await assert.rejects(listMarkdown("/p"), { message: "Git no ha podido listar los ficheros: timed out" });
+  assert.equal(calls.length, 2);
 });
 
 // Con git de verdad, en un repositorio temporal.
@@ -159,4 +174,16 @@ test("visor-markdown:R6.1 listar no toca el índice de git ni los ficheros", asy
   const before = stamps();
   await listMarkdown(repo);
   assert.deepEqual(stamps(), before);
+});
+
+test("visor-markdown:R2.2 una copia parcial solo lista lo que está en el disco", async () => {
+  herdr.exec = real;
+  const partial = join(root, "parcial");
+  await git(root, "clone", "-q", "--no-checkout", repo, partial);
+  await git(partial, "sparse-checkout", "set", "docs");
+  await git(partial, "checkout", "-q");
+  const { files } = await listMarkdown(partial);
+  assert.deepEqual(relatives(files), ["añó.MD", "con espacio.md", "docs/borrado.md", "docs/x/seguido.md", "README.md"]);
+  await git(partial, "sparse-checkout", "set", "--no-cone", "/docs/x/");
+  assert.deepEqual(relatives((await listMarkdown(partial)).files), ["docs/x/seguido.md"]);
 });

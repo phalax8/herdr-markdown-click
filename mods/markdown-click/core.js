@@ -311,6 +311,13 @@ export function splitNul(output) {
 }
 
 /**
+ * Las rutas de `git ls-files -t` que están en el disco. Cada una lleva delante su marca y un
+ * espacio; "S" es la de los ficheros que una copia parcial no ha extraído.
+ * @param {string[]} tagged
+ */
+export const checkedOut = (tagged) => tagged.filter((entry) => !entry.startsWith("S ")).map((entry) => entry.slice(2));
+
+/**
  * Los `.md` de una carpeta a partir de rutas relativas a ella, con "/" como separador:
  * sin repetidos, sin los borrados del disco, sin rutas de fuera y en orden.
  * @param {string} folder ruta absoluta
