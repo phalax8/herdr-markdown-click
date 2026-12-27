@@ -24,6 +24,7 @@ Plugin para **herdr-app** (la aplicación de escritorio de Herdr) que permite ve
 - `init(props)` no recibe las `props` del panel: se leen con `props()`.
 - `EditorState` no se puede crear ni cambiar dentro de `render`.
 - `pane.split` se lleva el foco.
+- `exec` corta la salida a los 8 MiB sin avisar y con código 0. Si se agota el tiempo o no existen el programa o la carpeta, rechaza.
 - Los enlaces de la terminal solo llegan a un mod en disposiciones personales.
 
 ## Comprobaciones

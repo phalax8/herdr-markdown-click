@@ -20,6 +20,10 @@ test("una salida que no termina en NUL está cortada", () => {
   assert.equal(splitNul("uno.md\0do"), null);
 });
 
+test("una salida que llega al máximo de herdr-app está cortada aunque termine en NUL", () => {
+  assert.equal(splitNul("abc.md\0\0".repeat(1024 * 1024)), null);
+});
+
 test("visor-markdown:R2.2 la lista trae rutas absolutas, sin repetidos ni borrados y en orden", () => {
   const files = markdownFiles("C:\\proyecto", ["docs/b.md", "README.md", "añó.MD", "docs/b.md", "docs/borrado.md", "sub/módulo/a b.md"], ["docs/borrado.md"]);
   assert.deepEqual(files, [

@@ -308,14 +308,17 @@ export function detectRepository({ code, stdout, stderr }) {
   return { kind: "blocked", detail: stderr.trim() || messages.exitCode(code) };
 }
 
+/** `exec` corta aquí la salida, sin avisar y con código 0. */
+const MAX_OUTPUT = 8 * 1024 * 1024;
+
 /**
- * Los elementos de una salida separada por NUL. Cada uno termina en NUL: si falta el último,
- * la salida está cortada y se devuelve `null`.
+ * Los elementos de una salida separada por NUL, o `null` si está cortada: cada uno termina en NUL,
+ * así que falta el último o, si el corte cae justo entre dos, se ha llegado al máximo.
  * @param {string} output
  */
 export function splitNul(output) {
   if (output === "") return [];
-  return output.endsWith("\0") ? output.slice(0, -1).split("\0") : null;
+  return output.endsWith("\0") && output.length < MAX_OUTPUT ? output.slice(0, -1).split("\0") : null;
 }
 
 /**
