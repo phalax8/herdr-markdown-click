@@ -39,13 +39,13 @@ owners: [Jose Manuel Aceituno]
     - [x] **T3.4** Añadir a `messages.js` y `viewer.js` el mensaje «El fichero no tiene contenido.»
     - [x] **T3.5** Comprobar en la aplicación un fichero vacío, uno con imágenes remotas y uno con HTML, que debe verse como texto literal
     - [x] **T3.6** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
-- [ ] **T4** Alternar entre la vista renderizada y el código fuente · _R5.1, R5.2, R5.3, R5.4, R6.2, R6.3_ · depende de: T3
+- [x] **T4** Alternar entre la vista renderizada y el código fuente · _R5.1, R5.2, R5.3, R5.4, R6.2, R6.3_ · depende de: T3
     - [x] **T4.1** Añadir a `viewer.js` el estado `mode` (`"rendered"` o `"source"`), independiente del documento y con `rendered` como valor inicial
     - [x] **T4.2** Añadir a la cabecera el botón «Ver código fuente» o «Ver renderizado», con sus textos en `messages.js`
     - [x] **T4.3** Crear, la primera vez que se necesite, un `EditorState` con `readonly: true`, `language: "txt"` y ajuste de línea, cargado con el texto original
     - [x] **T4.4** Usar en el código fuente la fuente de `settings()` y los colores de `theme()`
-    - [ ] **T4.5** Comprobar en la aplicación que el botón alterna en ambos sentidos y que el código fuente muestra literalmente títulos, énfasis, imágenes y HTML
-    - [ ] **T4.6** Comprobar que ninguna de las dos vistas permite escribir, pegar, cortar ni guardar
+    - [x] **T4.5** Comprobar en la aplicación que el botón alterna en ambos sentidos y que el código fuente muestra literalmente títulos, énfasis, imágenes y HTML
+    - [x] **T4.6** Comprobar que ninguna de las dos vistas permite escribir, pegar, cortar ni guardar
     - [x] **T4.7** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T5** Actualizar el visor cuando el fichero cambia, desaparece o vuelve · _R4.1, R4.2, R4.3, R4.4, R6.1_ · depende de: T4
     - [ ] **T5.1** Ampliar `nextState` en `core.js`: un fallo tras haber leído conserva `text` y añade `problem`, y una lectura correcta posterior lo retira
