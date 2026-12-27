@@ -68,17 +68,17 @@ owners: [Jose Manuel Aceituno]
     - [x] **T6.6** Probar las funciones puras con espacios, tildes, `.MD`, borrados, duplicados, submódulos y salida vacía
     - [x] **T6.7** Contrastar las órdenes con un repositorio temporal que tenga ficheros seguidos, nuevos, ignorados y borrados, también desde una subcarpeta. Límite: un `.md` borrado dentro de un submódulo sigue en la lista, porque `git ls-files --deleted` no entra en submódulos
     - [x] **T6.8** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
-- [ ] **T7** Elegir y abrir un fichero desde la paleta de comandos · _R2.1, R2.2, R2.3, R2.5, R2.6, R2.8_ · depende de: T2, T6
-    - [ ] **T7.1** Añadir a `mod.json` la entrada `palette` «Abrir fichero Markdown» con `mod.open`
-    - [ ] **T7.2** Añadir a `core.js` `spaceFolder(space, panes)`, el filtro de la lista y el movimiento de la selección, con sus pruebas
-    - [ ] **T7.3** Crear `mods/markdown-click/picker.js`, que guarda al iniciarse el space activo y el panel enfocado
-    - [ ] **T7.4** Mostrar los mensajes de sin space activo, space remoto, carpeta ilegible con su causa y sin resultados, con sus textos en `messages.js`
-    - [ ] **T7.5** Llamar a `listMarkdown` salvo si `checking()` es verdadero, con un indicador de carga y un aviso si el listado es parcial
-    - [ ] **T7.6** Dibujar la lista filtrable con los colores de `theme()`, el teclado (escribir, arriba, abajo, Intro y Esc) y el ratón
-    - [ ] **T7.7** Al elegir un fichero, cerrar la superposición y llamar a `openViewer` con el panel guardado o, si no lo hay, con el space
-    - [ ] **T7.8** Sustituir en `main.js` el texto provisional por el selector cuando no hay `props.file`
-    - [ ] **T7.9** Comprobar en la aplicación la apertura con teclado y ratón, un space sin ficheros `.md`, uno remoto, ninguno activo y uno sin panel enfocado
-    - [ ] **T7.10** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
+- [x] **T7** Elegir y abrir un fichero desde la paleta de comandos · _R2.1, R2.2, R2.3, R2.5, R2.6, R2.8_ · depende de: T2, T6
+    - [x] **T7.1** Añadir a `mod.json` la entrada `palette` «Abrir fichero Markdown» con `mod.open`
+    - [x] **T7.2** Añadir a `core.js` `spaceFolder(space, panes)`, el filtro de la lista y el movimiento de la selección, con sus pruebas
+    - [x] **T7.3** Crear `mods/markdown-click/picker.js`, que guarda al iniciarse el space activo y el panel enfocado
+    - [x] **T7.4** Mostrar los mensajes de sin space activo, space remoto, carpeta ilegible con su causa y sin resultados, con sus textos en `messages.js`
+    - [x] **T7.5** Llamar a `listMarkdown` salvo si `checking()` es verdadero, con un indicador de carga y un aviso si el listado es parcial
+    - [x] **T7.6** Dibujar la lista filtrable con los colores de `theme()`, el teclado (escribir, arriba, abajo, Intro y Esc) y el ratón
+    - [x] **T7.7** Al elegir un fichero, cerrar la superposición y llamar a `openViewer` con el panel guardado o, si no lo hay, con el space
+    - [x] **T7.8** Sustituir en `main.js` el texto provisional por el selector cuando no hay `props.file`
+    - [x] **T7.9** Comprobar en la aplicación la apertura con teclado y ratón, un space sin ficheros `.md`, uno remoto, ninguno activo y uno sin panel enfocado. Comprobada la apertura con teclado y ratón. Pendiente para T9.5: el space sin `.md`, el remoto, ninguno activo y sin panel enfocado, probados solo con `herdr` simulado, y los límites reales de `exec` (T6.5)
+    - [x] **T7.10** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T8** Listar los ficheros `.md` de carpetas sin git · _R2.2, R2.4, R2.5, R2.6, R6.1_ · depende de: T7
     - [ ] **T8.1** Añadir a `core.js` el escapado de la ruta para PowerShell y la interpretación de su JSON, incluidos cero resultados, uno solo y carpetas ilegibles
     - [ ] **T8.2** Añadir a `listing.js` el recorrido con PowerShell en Windows: sin seguir enlaces, con extensión exacta y salida JSON en UTF-8
