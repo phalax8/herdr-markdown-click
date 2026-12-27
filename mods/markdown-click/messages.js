@@ -12,7 +12,7 @@ export const messages = {
   gitFailed: (/** @type {string} */ detail) => `Git no ha podido listar los ficheros: ${detail}`,
   exitCode: (/** @type {number} */ code) => `ha terminado con el código ${code}.`,
   cutOutput: "la lista es demasiado grande y ha llegado cortada.",
-  unversioned: "La carpeta no es un repositorio git.",
+  listFailed: (/** @type {string} */ detail) => `No se han podido listar los ficheros: ${detail}`,
   pickTitle: "Abrir fichero Markdown",
   filter: "Filtrar por nombre o carpeta…",
   searching: "Buscando ficheros .md…",

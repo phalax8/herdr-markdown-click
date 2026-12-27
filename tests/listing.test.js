@@ -95,13 +95,9 @@ test("si git falla, tarda demasiado o su salida llega cortada, rechaza con la ca
   await assert.rejects(listMarkdown("/p"), /cortada/);
 });
 
-test("rechaza si git no se fía de la carpeta, si no está versionada o si no hay git", async () => {
+test("visor-markdown:R2.6 rechaza si git no se fía de la carpeta", async () => {
   herdr.exec = async () => ({ code: 128, stdout: "", stderr: "fatal: … safe.directory …" });
   await assert.rejects(listMarkdown("/p"), /safe\.directory/);
-  herdr.exec = async () => ({ code: 128, stdout: "", stderr: "fatal: not a git repository" });
-  await assert.rejects(listMarkdown("/p"), /no es un repositorio git/);
-  herdr.exec = async () => { throw new Error("program not found"); };
-  await assert.rejects(listMarkdown("/p"), /no es un repositorio git/);
 });
 
 test("visor-markdown:R2.7 si la detección falla con git instalado, rechaza con la causa y no lista nada", async () => {

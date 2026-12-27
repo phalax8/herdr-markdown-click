@@ -341,6 +341,27 @@ export function markdownFiles(folder, paths, deleted = []) {
     .map(({ path, relative }) => ({ path, relative }));
 }
 
+/** Un texto literal de PowerShell. También trata como comillas simples las tipográficas: se duplican todas. */
+export const powershellLiteral = (/** @type {string} */ text) => `'${text.replace(/['\u2018-\u201b]/g, "$&$&")}'`;
+
+/**
+ * Lo que responde el recorrido de PowerShell, con las rutas separadas por "/". Devuelve `null` si
+ * la salida no se entiende, por ejemplo por llegar cortada.
+ * @param {string} output
+ * @returns {{ paths: string[], partial: boolean } | { error: string } | null}
+ */
+export function parseWalk(output) {
+  try {
+    const { error, files, partial } = JSON.parse(output);
+    if (error) return { error };
+    // PowerShell puede dejar una lista de un elemento en el elemento, y una vacía en null.
+    const paths = [files ?? []].flat().map((path) => path.replaceAll("\\", "/"));
+    return { paths, partial: partial === true };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * La carpeta actual de un space: la de su primera terminal o, sin terminales, donde se creó.
  * @param {{ folder: string, tabs: { id: string }[] }} space

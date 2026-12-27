@@ -80,15 +80,15 @@ owners: [Jose Manuel Aceituno]
     - [x] **T7.9** Comprobar en la aplicación la apertura con teclado y ratón, un space sin ficheros `.md`, uno remoto, ninguno activo y uno sin panel enfocado. Comprobada la apertura con teclado y ratón. Pendiente para T9.5: el space sin `.md`, el remoto, ninguno activo y sin panel enfocado, probados solo con `herdr` simulado, y los límites reales de `exec` (T6.5)
     - [x] **T7.10** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T8** Listar los ficheros `.md` de carpetas sin git · _R2.2, R2.4, R2.5, R2.6, R6.1_ · depende de: T7
-    - [ ] **T8.1** Añadir a `core.js` el escapado de la ruta para PowerShell y la interpretación de su JSON, incluidos cero resultados, uno solo y carpetas ilegibles
-    - [ ] **T8.2** Añadir a `listing.js` el recorrido con PowerShell en Windows: sin seguir enlaces, con extensión exacta y salida JSON en UTF-8
-    - [ ] **T8.3** Añadir a `listing.js` el recorrido con `find` en Linux, macOS y WSL: sin seguir enlaces, con `-iname '*.md'` y `-print0`, pasando la ruta como argumento
-    - [ ] **T8.4** Marcar `partial` si alguna subcarpeta no se puede leer y rechazar con la causa si no se puede leer la carpeta raíz
-    - [ ] **T8.5** Sustituir el rechazo provisional de carpetas no versionadas por este recorrido
-    - [ ] **T8.6** Probar las funciones puras con comillas, corchetes, espacios y tildes en las rutas
+    - [x] **T8.1** Añadir a `core.js` el escapado de la ruta para PowerShell y la interpretación de su JSON, incluidos cero resultados, uno solo y carpetas ilegibles
+    - [x] **T8.2** Añadir a `listing.js` el recorrido con PowerShell en Windows: sin seguir enlaces, con extensión exacta y salida JSON en UTF-8
+    - [x] **T8.3** Añadir a `listing.js` el recorrido con `find` en Linux, macOS y WSL: sin seguir enlaces, con `-iname '*.md'` y `-print0`, pasando la ruta como argumento
+    - [x] **T8.4** Marcar `partial` si alguna subcarpeta no se puede leer y rechazar con la causa si no se puede leer la carpeta raíz
+    - [x] **T8.5** Sustituir el rechazo provisional de carpetas no versionadas por este recorrido
+    - [x] **T8.6** Probar las funciones puras con comillas, corchetes, espacios y tildes en las rutas
     - [ ] **T8.7** Comprobar en la aplicación una carpeta sin git con subcarpetas, una vacía, una ilegible y una con un enlace a otra carpeta de fuera
-    - [ ] **T8.8** Anotar qué sistemas no se han podido probar
-    - [ ] **T8.9** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
+    - [x] **T8.8** Anotar qué sistemas no se han podido probar. Probado con PowerShell en Windows 11 y con `find` en WSL (Arch Linux), fuera de la aplicación. Sin probar: macOS, Linux de escritorio y herdr-app con WSL activo
+    - [x] **T8.9** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T9** Completar la guía y verificar todos los requisitos en la aplicación · _transversal_ · depende de: T2, T5, T8
     - [ ] **T9.1** Completar `README.md` con el uso desde la terminal y la paleta, el teclado del selector y la actualización automática
     - [ ] **T9.2** Documentar los límites: 1 MiB y UTF-8, imágenes y HTML sin cargar, pérdida de la posición de lectura en el código fuente al actualizarse, submódulos y repositorios anidados, `git` necesario para excluir ignorados, y nombres sueltos o rutas con barra invertida

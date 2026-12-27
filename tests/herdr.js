@@ -15,12 +15,14 @@ export const herdr = (globalThis.herdrStub = {
   watchError: null,
   visible: true,
   checking: false,
+  platform: "linux",
+  wsl: undefined,
   props: {},
   spaces: [],
   panes: [],
   focused: null,
   reset() {
-    Object.assign(this, { watches: [], watchError: null, visible: true, checking: false, props: {}, spaces: [], panes: [], focused: null });
+    Object.assign(this, { watches: [], watchError: null, visible: true, checking: false, platform: "linux", wsl: undefined, props: {}, spaces: [], panes: [], focused: null });
     this.calls = [];
     this.editors = [];
     this.read = async () => "# Hola";
@@ -109,9 +111,9 @@ const modules = {
     export const panes = () => stub.panes;
     export const focused = () => stub.focused;
     export const checking = () => stub.checking;
-    export const window = () => ({ visible: stub.visible });
+    export const window = () => ({ visible: stub.visible, platform: stub.platform });
     export const theme = () => new Proxy({}, { get: (_, name) => "color:" + name });
-    export const settings = () => ({ font_family: "Mono", font_size: 13 });
+    export const settings = () => ({ font_family: "Mono", font_size: 13, wsl: stub.wsl });
   `,
   "gpui-kit": `
     export const div = () => globalThis.elementStub("div");
