@@ -167,7 +167,7 @@ type Listing = {
 - Sin git en Windows: PowerShell recorre las carpetas sin seguir enlaces, filtra por extensión exacta y emite JSON en UTF-8. La ruta se escapa como en el mod `files`.
 - Sin git en Linux, macOS o WSL: `find` sin seguir enlaces, con `-iname '*.md'` y `-print0`. La ruta se pasa como argumento.
 
-Si git falla y su error menciona `safe.directory`, se muestra la causa y no se lista nada: en ese caso no se puede saber qué ficheros ignora. Con cualquier otro fallo de detección, la carpeta se trata como no versionada.
+Si git falla y su error menciona `safe.directory`, se muestra la causa y no se lista nada: en ese caso no se puede saber qué ficheros ignora. Si git no está instalado o responde que no es un repositorio, la carpeta se trata como no versionada. Con cualquier otro fallo, se muestra la causa y no se lista nada.
 
 **Interfaz del visor**
 
