@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
@@ -52,11 +52,23 @@ test("de los ficheros seguidos se descartan los que una copia parcial no ha extr
   assert.deepEqual(checkedOut(tagged, false), ["a.md", "fuera/b.md", "S c.md"]);
 });
 
-test("safe.directory es un error con su causa; los demás fallos indican una carpeta sin git", () => {
+test("visor-markdown:R2.7 solo es una carpeta sin git si git lo dice; los demás fallos llevan su causa", () => {
   const stderr = "fatal: detected dubious ownership in repository\n\tgit config --global --add safe.directory C:/p\n";
   assert.deepEqual(detectRepository({ code: 128, stdout: "", stderr }), { kind: "blocked", detail: stderr.trim() });
   assert.deepEqual(detectRepository({ code: 0, stdout: "true\n", stderr: "" }), { kind: "repository" });
-  assert.deepEqual(detectRepository({ code: 128, stdout: "", stderr: "fatal: not a git repository" }), { kind: "unversioned" });
+  for (const stderr of [
+    "fatal: not a git repository (or any of the parent directories): .git\n",
+    "fatal: no es un repositorio git (ni ninguno de los directorios superiores): .git\n",
+    "fatale: .git non è un repository Git (né lo è alcuna delle directory genitrici)\n",
+    "fatal: 不是 Git 仓库（或者任何父目录）：.git\n",
+    "fatal: not a git repository (or any parent up to mount point /)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n",
+  ]) assert.deepEqual(detectRepository({ code: 128, stdout: "", stderr }), { kind: "unversioned" }, stderr);
+  for (const stderr of [
+    "fatal: bad config line 8 in file .git/config",
+    "fatal: Expected git repo version <= 1, found 99",
+    "fatal: not a git repository: (NULL)",
+    "fatal: invalid gitfile format: C:/p/.git",
+  ]) assert.deepEqual(detectRepository({ code: 128, stdout: "", stderr }), { kind: "blocked", detail: stderr });
   // Dentro de .git
   assert.deepEqual(detectRepository({ code: 0, stdout: "false\n", stderr: "" }), { kind: "unversioned" });
 });
@@ -155,6 +167,17 @@ test("visor-markdown:R2.2 visor-markdown:R2.7 un repositorio lista los seguidos 
   assert.deepEqual(relatives(files), ["añó.MD", "con espacio.md", "docs/nuevo.md", "docs/x/seguido.md", "modulo/dentro.md", "README.md"]);
   assert.equal(partial, false);
   for (const { path } of files) assert.equal(readFileSync(path, "utf8").trim(), "texto");
+});
+
+test("visor-markdown:R2.7 un repositorio dañado muestra la causa y no se lista como carpeta sin git", async () => {
+  const broken = join(root, "roto");
+  write(broken, ["a.md"]);
+  await git(broken, "init", "-q");
+  appendFileSync(join(broken, ".git/config"), "[roto\n");
+  const commands = [];
+  herdr.exec = (command, ...rest) => { commands.push(command); return real(command, ...rest); };
+  await assert.rejects(listMarkdown(broken), /Git no ha podido listar los ficheros: .*config/);
+  assert.deepEqual(commands, ["git"]);
 });
 
 test("visor-markdown:R2.4 desde una subcarpeta solo salen sus ficheros, relativos a ella", async () => {

@@ -94,9 +94,9 @@ while ($pending.Count) {
 }
 @{ files = $files.ToArray(); partial = $partial } | ConvertTo-Json -Compress`;
 
-/** Lo mismo con `find`, que no sigue enlaces. Termina con 9 si no se puede leer la raíz. */
+/** Lo mismo con `find`, que no sigue enlaces: de ellos, solo lista los que llevan a un fichero. Termina con 9 si no se puede leer la raíz. */
 const POSIX_WALK = `cd -- "$1" && ls >/dev/null || exit 9
-exec find . -name .git -prune -o ! -type d -iname '*.md' -print0`;
+exec find . -name .git -prune -o -iname '*.md' \\( -type f -o -type l -exec test -f {} \\; \\) -print0`;
 
 /**
  * Los `.md` de una carpeta sin git.

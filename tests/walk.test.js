@@ -99,7 +99,7 @@ before(() => {
   write(folder, "carpeta.md", "no.txt");
   write(folder, ".git", "interno.md");
   write(root, "fuera", "ajeno.md");
-  symlinkSync(join(root, "fuera"), join(folder, "enlace"), "junction");
+  symlinkSync(join(root, "fuera"), join(folder, "enlace.md"), "junction");
   mkdirSync(join(root, "vacía"));
 });
 after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
@@ -108,7 +108,7 @@ function useSystem() {
   herdr.platform = windows ? "windows" : "linux";
   // El temporal podría estar dentro de un repositorio.
   herdr.exec = async (command, args, options) =>
-    command === "git" ? { code: 128, stdout: "", stderr: "fatal: not a git repository" } : real(command, args, options);
+    command === "git" ? { code: 128, stdout: "", stderr: "fatal: not a git repository (or any of the parent directories): .git" } : real(command, args, options);
 }
 
 test("visor-markdown:R2.2 visor-markdown:R2.4 recorre las subcarpetas sin seguir enlaces a otras de fuera", async () => {

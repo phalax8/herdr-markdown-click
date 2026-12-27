@@ -289,15 +289,23 @@ function destinationEnd(text, start, budget) {
  */
 
 /**
- * Qué dice `git rev-parse --is-inside-work-tree` de una carpeta. Con `safe.directory`, git se
- * niega a leer el repositorio y no se puede saber qué ignora: es un error, no una carpeta sin git.
+ * "not a git repository (or any of the parent directories): .git", en cualquier idioma: las
+ * traducciones conservan ": .git" y el nombre de la variable. Un repositorio dañado da otro mensaje.
+ */
+const NO_REPOSITORY = /[:\uff1a]\s*\.git(?=\s|$)|GIT_DISCOVERY_ACROSS_FILESYSTEM/;
+
+/**
+ * Qué dice `git rev-parse --is-inside-work-tree` de una carpeta. Si git no puede leer el
+ * repositorio (`safe.directory`, configuración dañada…), no se sabe qué ignora: es un error, no
+ * una carpeta sin git.
  * @param {ExecResult} result
  * @returns {{ kind: "repository" | "unversioned" } | { kind: "blocked", detail: string }}
  */
 export function detectRepository({ code, stdout, stderr }) {
   if (code === 0 && stdout.trim() === "true") return { kind: "repository" };
-  if (code !== 0 && stderr.includes("safe.directory")) return { kind: "blocked", detail: stderr.trim() };
-  return { kind: "unversioned" };
+  // Con código 0 y "false", la carpeta está dentro de .git o en un repositorio sin copia de trabajo.
+  if (code === 0 || NO_REPOSITORY.test(stderr)) return { kind: "unversioned" };
+  return { kind: "blocked", detail: stderr.trim() || messages.exitCode(code) };
 }
 
 /**
