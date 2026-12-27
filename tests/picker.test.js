@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 import { all, fakeContext, herdr, texts } from "./herdr.js";
 import { filterFiles, moveSelection, spaceFolder } from "../mods/markdown-click/core.js";
@@ -44,6 +45,14 @@ const opened = (file, pane = "p1") => [
   ["closeOverlay", "o1"],
   ["pane.split", { direction: "right", pane, mod: "markdown-click", props: { file } }],
 ];
+
+test("visor-markdown:R2.1 la paleta ofrece un comando que abre el selector", async () => {
+  const { palette, overlay } = JSON.parse(readFileSync(new URL("../mods/markdown-click/mod.json", import.meta.url), "utf8"));
+  const [{ title, command, args }] = palette;
+  assert.deepEqual({ title, command, args }, { title: "Abrir fichero Markdown", command: "mod.open", args: { name: "markdown-click" } });
+  assert.equal(overlay.kind, "dialog");
+  assert.ok((await open()).texts().includes(messages.pickTitle));
+});
 
 test("la carpeta del space es la de su primera terminal o, sin terminales, donde se creó", () => {
   assert.equal(spaceFolder(SPACE, PANES), "/p");
