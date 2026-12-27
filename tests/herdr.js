@@ -15,8 +15,12 @@ export const herdr = (globalThis.herdrStub = {
   watchError: null,
   visible: true,
   checking: false,
+  props: {},
+  spaces: [],
+  panes: [],
+  focused: null,
   reset() {
-    Object.assign(this, { watches: [], watchError: null, visible: true, checking: false });
+    Object.assign(this, { watches: [], watchError: null, visible: true, checking: false, props: {}, spaces: [], panes: [], focused: null });
     this.calls = [];
     this.editors = [];
     this.read = async () => "# Hola";
@@ -31,6 +35,8 @@ export function fakeContext() {
     for (let i = 0; i < 5; i += 1) await new Promise((done) => setImmediate(done));
   };
   const cx = {
+    focus_handle: () => ({ focus() {} }),
+    stop_propagation() {},
     now: 0,
     notified: 0,
     notify: () => { cx.notified += 1; },
@@ -72,11 +78,15 @@ globalThis.elementStub = (kind, ...args) => {
         : (...values) => {
             if (name === "child") target.nodes.push(values[0]);
             else if (name === "children") target.nodes.push(...values[0]);
+            else if (name === "when") { if (values[0]) values[1](self); }
             else target.props[name] = values.length > 1 ? values : values[0];
             return self;
           },
   });
 };
+
+/** Un estado de la interfaz que se puede liberar. */
+globalThis.retainedStub = (state) => Object.assign(state, { released: false, release() { this.released = true; return true; } });
 
 /** El elemento y todos los que contiene. */
 export const all = (element) =>
@@ -93,17 +103,41 @@ const modules = {
     export const readTextFile = (path) => stub.read(path);
     export const exec = (command, args, options) => stub.exec(command, args, options);
     export const watchFolder = (folder) => globalThis.watchStub(folder);
+    export const closeOverlay = (id) => { stub.calls.push(["closeOverlay", id]); };
+    export const props = () => stub.props;
+    export const spaces = () => stub.spaces;
+    export const panes = () => stub.panes;
+    export const focused = () => stub.focused;
     export const checking = () => stub.checking;
     export const window = () => ({ visible: stub.visible });
     export const theme = () => new Proxy({}, { get: (_, name) => "color:" + name });
     export const settings = () => ({ font_family: "Mono", font_size: 13 });
   `,
-  "gpui-kit": `export const div = () => globalThis.elementStub("div");`,
+  "gpui-kit": `
+    export const div = () => globalThis.elementStub("div");
+    export class View {}
+  `,
   "gpui-base": `
     export const h_flex = () => globalThis.elementStub("h_flex");
     export const v_flex = () => globalThis.elementStub("v_flex");
     export const TextView = { markdown: (id, text) => globalThis.elementStub("markdown", id, text) };
     export const Editor = { new: (state) => globalThis.elementStub("editor", state) };
+    export const Input = { new: (state) => globalThis.elementStub("input", state) };
+    export const InputState = { new: () => {
+      const handlers = {};
+      return globalThis.retainedStub({
+        text: "", focus() {}, value() { return this.text; }, set_value(text) { this.text = text; },
+        on(event, handler) { handlers[event] = handler; }, emit(event, cx) { handlers[event]({}, cx); },
+      });
+    } };
+    export const Scrollbar = { vertical: (id) => globalThis.elementStub("scrollbar", id) };
+    // Dibuja todas las filas; en la aplicación solo se piden las visibles.
+    export const v_virtual_list = (id, count, size, key, draw) =>
+      globalThis.elementStub("list", id).children(draw({ start: 0, end: count }));
+    export const VirtualListScrollHandle = { new: () => globalThis.retainedStub({
+      requests: [], offset: () => ({ x: 0, y: 0 }), viewport_size: () => ({ width: 600, height: 280 }),
+      scroll_to_item(...request) { this.requests.push(request); },
+    }) };
     export const EditorState = { new: (options) => {
       const state = { options, value: options.value, set_value(text) { this.value = text; }, released: false, release() { this.released = true; return true; } };
       globalThis.herdrStub.editors.push(state);

@@ -341,4 +341,31 @@ export function markdownFiles(folder, paths, deleted = []) {
     .map(({ path, relative }) => ({ path, relative }));
 }
 
+/**
+ * La carpeta actual de un space: la de su primera terminal o, sin terminales, donde se creó.
+ * @param {{ folder: string, tabs: { id: string }[] }} space
+ * @param {{ tab: string, cwd: string | null }[]} panes
+ */
+export function spaceFolder(space, panes) {
+  const tabs = new Set(space.tabs.map(({ id }) => id));
+  return panes.find(({ tab, cwd }) => cwd && tabs.has(tab))?.cwd || space.folder || null;
+}
+
+/**
+ * Los ficheros cuya ruta contiene todas las palabras de la búsqueda.
+ * @param {MarkdownFile[]} files
+ * @param {string} query
+ */
+export function filterFiles(files, query) {
+  const words = query.toLowerCase().replaceAll("\\", "/").split(/\s+/).filter(Boolean);
+  if (!words.length) return files;
+  return files.filter(({ relative }) => {
+    const path = relative.toLowerCase();
+    return words.every((word) => path.includes(word));
+  });
+}
+
+/** El índice siguiente o anterior, dando la vuelta en los extremos. */
+export const moveSelection = (/** @type {number} */ index, /** @type {number} */ step, /** @type {number} */ count) => (index + step + count) % count;
+
 const compare = (/** @type {string} */ a, /** @type {string} */ b) => (a < b ? -1 : a > b ? 1 : 0);
