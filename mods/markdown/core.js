@@ -50,7 +50,8 @@ export const isEmpty = (/** @type {string} */ text) => text.trim() === "";
 export function withoutImages(text) {
   if (!text.includes("![")) return text;
   const references = new Set();
-  for (const [, label] of text.matchAll(/^[ \t>]*\[((?:[^\\\[\]]|\\.)+)\]:/gm)) references.add(referenceKey(label));
+  // Las notas al pie ([^1]: …) no son destinos de una imagen.
+  for (const [, label] of text.matchAll(/^[ \t>]*\[((?!\^)(?:[^\\\[\]]|\\.)+)\]:/gm)) references.add(referenceKey(label));
 
   let output = "";
   let paragraph = "";
@@ -148,17 +149,18 @@ const referenceKey = (label) => label.trim().replace(/\s+/g, " ").toLowerCase();
 
 const PLAIN = /[^\\!`[]*/y;
 const MAX_DEPTH = 32;
-const MAX_DESTINATION = 2048;
 
 /** `withoutImages` dentro de un párrafo. */
 function inlineWithoutImages(text, references) {
   if (!text.includes("![")) return text;
   const { code, closing } = scanInline(text);
   const lastParenthesis = text.lastIndexOf(")");
+  // Un destino puede ser largo (data:…): se limita el trabajo total, no cada destino.
+  const budget = { left: 16 * text.length };
 
   /** Final de `(destino "título")` o de `[referencia]` tras el corchete `close`; -1 si no hay. */
   const targetEnd = (close, label) => {
-    if (text[close + 1] === "(") return close < lastParenthesis ? destinationEnd(text, close + 1) : -1;
+    if (text[close + 1] === "(") return close < lastParenthesis ? destinationEnd(text, close + 1, budget) : -1;
     const end = closing.get(close + 1);
     const reference = end === undefined ? "" : text.slice(close + 2, end);
     if (!references.has(referenceKey(reference || label))) return -1;
@@ -256,11 +258,11 @@ function runLength(text, start) {
 }
 
 /** Posición del paréntesis que cierra el de `start`; -1 si no se cierra. */
-function destinationEnd(text, start) {
-  const limit = Math.min(text.length, start + MAX_DESTINATION);
+function destinationEnd(text, start, budget) {
   let depth = 0;
   let quote = "";
-  for (let i = start; i < limit; i += 1) {
+  for (let i = start; i < text.length && budget.left > 0; i += 1) {
+    budget.left -= 1;
     const character = text[i];
     if (character === "\\") i += 1;
     else if (quote) quote = character === quote ? "" : quote;

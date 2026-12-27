@@ -80,6 +80,19 @@ test("visor-markdown:R3.1 no cambia el código en línea", () => {
   ]);
 });
 
+test("visor-markdown:R3.1 una imagen incrustada larga también pasa a ser un enlace", () => {
+  const data = `data:image/png;base64,${"A".repeat(200000)}`;
+  check([
+    [`![logo](${data})`, `[logo](${data})`],
+    [`![](${data})`, `[imagen](${data})`],
+    [`[![logo](${data})](https://a)`, "[logo](https://a)"],
+  ]);
+});
+
+test("visor-markdown:R3.1 una nota al pie tras un «!» no es una imagen", () => {
+  check([["¡Bien![^1]\n\n[^1]: Nota", "¡Bien\\![^1]\n\n[^1]: Nota"]]);
+});
+
 test("visor-markdown:R3.1 el código en línea no pasa de un bloque a otro", () => {
   check([
     ["- tecla ` abre\n- ![a](b) y `código`", "- tecla ` abre\n- [a](b) y `código`"],
@@ -109,6 +122,7 @@ test("visor-markdown:R3.1 un texto enorme o muy anidado no bloquea la vista", ()
   // Tiempo de CPU y no de reloj: no depende de lo ocupado que esté el equipo.
   const started = process.cpuUsage();
   for (const piece of ["![", "[", "![a](", "`", "![a](b)", "!", "|![a](b)", "- ![a](b)\n"]) withoutImages(piece.repeat(Math.floor(2 ** 17 / piece.length)) + "![");
+  withoutImages(`${"![a](".repeat(20000)})`);
   withoutImages("![".repeat(20000) + "](x)".repeat(20000));
   const { user, system } = process.cpuUsage(started);
   assert.ok((user + system) / 1000 < 3000);
