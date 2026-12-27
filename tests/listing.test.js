@@ -21,7 +21,13 @@ test("una salida que no termina en NUL está cortada", () => {
 });
 
 test("una salida que llega al máximo de herdr-app está cortada aunque termine en NUL", () => {
-  assert.equal(splitNul("abc.md\0\0".repeat(1024 * 1024)), null);
+  // El máximo son bytes: las tildes, los ideogramas y los emojis ocupan más de uno.
+  for (const chunk of ["abcdefghijkl.md\0", "áéíóúñ.md\0", "漢字漢字.md\0", "😀😀😀.md\0"]) {
+    const size = Buffer.byteLength(chunk);
+    const fits = Math.floor((8 * 1024 * 1024 - 1) / size);
+    assert.equal(splitNul(chunk.repeat(fits))?.length, fits, chunk);
+    assert.equal(splitNul(chunk.repeat(fits + 1)), null, chunk);
+  }
 });
 
 test("visor-markdown:R2.2 la lista trae rutas absolutas, sin repetidos ni borrados y en orden", () => {

@@ -308,8 +308,20 @@ export function detectRepository({ code, stdout, stderr }) {
   return { kind: "blocked", detail: stderr.trim() || messages.exitCode(code) };
 }
 
-/** `exec` corta aquí la salida, sin avisar y con código 0. */
+/** Bytes a los que `exec` corta la salida, sin avisar y con código 0. */
 const MAX_OUTPUT = 8 * 1024 * 1024;
+
+/** Si un texto ocupa en UTF-8 el máximo de `exec`. Cada unidad de la cadena ocupa entre 1 y 3 bytes. */
+function fillsOutput(/** @type {string} */ text) {
+  if (text.length * 3 < MAX_OUTPUT) return false;
+  let bytes = text.length;
+  for (let i = 0; i < text.length; i += 1) {
+    const unit = text.charCodeAt(i);
+    // Un carácter fuera del plano básico son dos unidades (sustitutos) y cuatro bytes.
+    if (unit > 0x7f) bytes += unit > 0x7ff && (unit < 0xd800 || unit > 0xdfff) ? 2 : 1;
+  }
+  return bytes >= MAX_OUTPUT;
+}
 
 /**
  * Los elementos de una salida separada por NUL, o `null` si está cortada: cada uno termina en NUL,
@@ -318,7 +330,7 @@ const MAX_OUTPUT = 8 * 1024 * 1024;
  */
 export function splitNul(output) {
   if (output === "") return [];
-  return output.endsWith("\0") && output.length < MAX_OUTPUT ? output.slice(0, -1).split("\0") : null;
+  return output.endsWith("\0") && !fillsOutput(output) ? output.slice(0, -1).split("\0") : null;
 }
 
 /**
