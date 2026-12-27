@@ -3,6 +3,8 @@ export const messages = {
   loading: "Cargando…",
   cannotRead: (/** @type {string} */ file) => `No se puede leer ${file}`,
   notFound: (/** @type {string} */ file) => `No existe el fichero: ${file}`,
+  empty: "El fichero no tiene contenido.",
+  image: "imagen",
   missing: "El fichero no existe.",
   noFile: "No se ha indicado ningún fichero.",
 };

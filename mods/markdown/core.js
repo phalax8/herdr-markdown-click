@@ -1,4 +1,5 @@
 // Lógica pura del mod: no importa "herdr" ni "gpui-kit", para poder probarla con Node.
+import { messages } from "./messages.js";
 
 /**
  * @typedef {{ kind: "missing" | "unreadable", detail?: string }} Problem
@@ -35,4 +36,207 @@ export function splitPath(file) {
   const cut = windows ? Math.max(file.lastIndexOf("/"), file.lastIndexOf("\\")) : file.lastIndexOf("/");
   const root = cut === 0 || (windows && cut === 2 && file[1] === ":");
   return { name: file.slice(cut + 1), folder: file.slice(0, root ? cut + 1 : Math.max(cut, 0)) };
+}
+
+/** Un fichero sin nada que mostrar: vacío o solo con espacios. */
+export const isEmpty = (/** @type {string} */ text) => text.trim() === "";
+
+/**
+ * El Markdown con cada imagen convertida en un enlace con su texto alternativo. Dentro de un
+ * enlace, donde no cabe otro, queda solo el texto. No toca los bloques ni los fragmentos de código.
+ * Es una lectura por líneas, no un analizador completo de Markdown.
+ * @param {string} text
+ */
+export function withoutImages(text) {
+  if (!text.includes("![")) return text;
+  const references = new Set();
+  for (const [, label] of text.matchAll(/^[ \t>]*\[((?:[^\\\[\]]|\\.)+)\]:/gm)) references.add(referenceKey(label));
+
+  let output = "";
+  let paragraph = "";
+  const flush = () => {
+    output += inlineWithoutImages(paragraph, references);
+    paragraph = "";
+  };
+  let fence = null;
+  let inList = false;
+  let afterBlank = true;
+  let indentedCode = false;
+  for (const line of text.match(/[^\n]*\n|[^\n]+/g)) {
+    const quote = /^(?: {0,3}> ?)*/.exec(line)[0];
+    const depth = quote.split(">").length - 1;
+    let content = line.slice(quote.length);
+    const blank = content.trim() === "";
+    const indent = indentation(content);
+
+    // Un bloque termina también al acabar la cita o la lista que lo contiene.
+    if (fence && (depth < fence.depth || (fence.inList && !blank && indent === 0))) fence = null;
+    if (fence) {
+      output += line;
+      const close = /^[ \t]*(`+|~+)[ \t\r\n]*$/.exec(content)?.[1];
+      if (close && close[0] === fence.mark[0] && close.length >= fence.mark.length) fence = null;
+      afterBlank = false;
+      continue;
+    }
+    if (blank) {
+      flush();
+      output += line;
+      afterBlank = true;
+      continue;
+    }
+
+    const marker = /^[ \t]*(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)+/.exec(content)?.[0];
+    if (marker && (inList || indent < 4)) {
+      inList = true;
+      content = content.slice(marker.length);
+    } else if (indent === 0 && afterBlank) {
+      inList = false;
+    }
+    // En una lista, la sangría puede ser solo la del elemento: ahí no se da por código.
+    indentedCode = !inList && indent >= 4 && (afterBlank || indentedCode);
+    afterBlank = false;
+    if (indentedCode) {
+      output += line;
+      continue;
+    }
+    const open = /^[ \t]*(?:(`{3,})[^`]*|(~{3,}).*)$/s.exec(content);
+    if (open && (inList || indent < 4)) {
+      flush();
+      fence = { mark: open[1] ?? open[2], depth, inList };
+      output += line;
+      continue;
+    }
+    paragraph += line;
+  }
+  flush();
+  return output;
+}
+
+const indentation = (content) => /^[ \t]*/.exec(content)[0].replaceAll("\t", "    ").length;
+const referenceKey = (label) => label.trim().replace(/\s+/g, " ").toLowerCase();
+
+const PLAIN = /[^\\!`[]*/y;
+const MAX_DEPTH = 32;
+const MAX_DESTINATION = 2048;
+
+/** `withoutImages` dentro de un párrafo. */
+function inlineWithoutImages(text, references) {
+  if (!text.includes("![")) return text;
+  const { code, closing } = scanInline(text);
+  const lastParenthesis = text.lastIndexOf(")");
+
+  /** Final de `(destino "título")` o de `[referencia]` tras el corchete `close`; -1 si no hay. */
+  const targetEnd = (close, label) => {
+    if (text[close + 1] === "(") return close < lastParenthesis ? destinationEnd(text, close + 1) : -1;
+    const end = closing.get(close + 1);
+    const reference = end === undefined ? "" : text.slice(close + 2, end);
+    if (!references.has(referenceKey(reference || label))) return -1;
+    return end ?? close;
+  };
+
+  /** `plain`: sin enlaces, para el texto alternativo. `inLink`: las imágenes quedan en su texto. */
+  const render = (from, to, { inLink = false, plain = false, depth = 0 } = {}) => {
+    if (depth > MAX_DEPTH) return text.slice(from, to).replace(/!(?=\[)/g, "\\!");
+    let result = "";
+    for (let i = from; i < to; ) {
+      const character = text[i];
+      if (code.has(i)) {
+        result += text.slice(i, code.get(i));
+        i = code.get(i);
+      } else if (character === "\\") {
+        result += text.slice(i, i + 2);
+        i += 2;
+      } else if (character === "!" && text[i + 1] === "[") {
+        const close = closing.get(i + 1);
+        const end = close === undefined ? -1 : targetEnd(close, text.slice(i + 2, close));
+        if (end < 0) {
+          // No es una imagen: el escape conserva lo que se ve.
+          result += "\\!";
+          i += 1;
+          continue;
+        }
+        const alt = render(i + 2, close, { inLink: true, plain: true, depth: depth + 1 }).trim() || messages.image;
+        const shortcut = end === close || end === close + 2;
+        const target = shortcut ? `[${text.slice(i + 2, close)}]` : text.slice(close + 1, end + 1);
+        result += inLink ? alt : `[${alt}]${target}`;
+        i = end + 1;
+      } else if (character === "!" && text[i + 1] === "!") {
+        // Que no forme una imagen con el enlace que pueda venir después.
+        result += "\\!";
+        i += 1;
+      } else if (character === "[" && /[([]/.test(text[closing.get(i) + 1] ?? "")) {
+        const close = closing.get(i);
+        const inner = render(i + 1, close, { inLink: true, plain, depth: depth + 1 });
+        const end = plain ? targetEnd(close, text.slice(i + 1, close)) : -1;
+        result += end < 0 ? `[${inner}]` : inner;
+        i = Math.max(end, close) + 1;
+      } else {
+        // Hasta el siguiente carácter que pueda importar, de una vez.
+        PLAIN.lastIndex = i + 1;
+        const next = Math.min(to, i + 1 + PLAIN.exec(text)[0].length);
+        result += text.slice(i, next);
+        i = next;
+      }
+    }
+    return result;
+  };
+  return render(0, text.length);
+}
+
+/** Fragmentos de código (inicio → final) y corchetes emparejados (apertura → cierre). */
+function scanInline(text) {
+  /** @type {Map<number, number[]>} */
+  const runs = new Map();
+  for (const { 0: run, index } of text.matchAll(/`+/g)) {
+    if (!runs.has(run.length)) runs.set(run.length, []);
+    runs.get(run.length).push(index);
+  }
+  const code = new Map();
+  const closing = new Map();
+  const open = [];
+  const used = new Map();
+  for (let i = 0; i < text.length; ) {
+    if (text[i] === "\\") {
+      i += 2;
+      continue;
+    }
+    if (text[i] === "`") {
+      const length = runLength(text, i);
+      const starts = runs.get(length) ?? [];
+      let next = used.get(length) ?? 0;
+      while (next < starts.length && starts[next] < i + length) next += 1;
+      used.set(length, next);
+      const end = next < starts.length ? starts[next] + length : i + length;
+      code.set(i, end);
+      i = end;
+      continue;
+    }
+    if (text[i] === "[") open.push(i);
+    else if (text[i] === "]" && open.length) closing.set(open.pop(), i);
+    i += 1;
+  }
+  return { code, closing };
+}
+
+function runLength(text, start) {
+  let end = start;
+  while (text[end] === "`") end += 1;
+  return end - start;
+}
+
+/** Posición del paréntesis que cierra el de `start`; -1 si no se cierra. */
+function destinationEnd(text, start) {
+  const limit = Math.min(text.length, start + MAX_DESTINATION);
+  let depth = 0;
+  let quote = "";
+  for (let i = start; i < limit; i += 1) {
+    const character = text[i];
+    if (character === "\\") i += 1;
+    else if (quote) quote = character === quote ? "" : quote;
+    else if (/["']/.test(character) && /\s/.test(text[i - 1])) quote = character;
+    else if (character === "<" && /[(\s]/.test(text[i - 1])) quote = ">";
+    else if (character === "(") depth += 1;
+    else if (character === ")" && (depth -= 1) === 0) return i;
+  }
+  return -1;
 }

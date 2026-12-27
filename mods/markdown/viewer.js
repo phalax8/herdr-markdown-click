@@ -1,7 +1,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex, TextView } from "gpui-base";
 import { theme } from "herdr";
-import { splitPath } from "./core.js";
+import { isEmpty, splitPath, withoutImages } from "./core.js";
 import { MarkdownDocument } from "./document.js";
 import { messages } from "./messages.js";
 
@@ -11,6 +11,12 @@ export class Viewer {
     this.file = file;
     this.name = splitPath(file).name;
     this.document = new MarkdownDocument(file, (cx) => cx.notify());
+  }
+
+  /** El texto sin imágenes; se calcula una vez por contenido, no en cada `render`. */
+  markdown(text) {
+    if (this.rendered?.text !== text) this.rendered = { text, markdown: withoutImages(text) };
+    return this.rendered.markdown;
   }
 
   init(cx) {
@@ -42,10 +48,11 @@ export class Viewer {
         .child(div().text_color(colors.blocked).child(messages.cannotRead(this.file)))
         .child(div().text_color(colors.muted).child(problem.kind === "missing" ? messages.missing : problem.detail));
     }
+    if (isEmpty(text)) return div().p(16).text_color(colors.muted).child(messages.empty);
     return div()
       .size_full()
       .p(16)
-      .child(TextView.markdown("markdown", text).raw_html(false).selectable(true).scrollable(true));
+      .child(TextView.markdown("markdown", this.markdown(text)).raw_html(false).selectable(true).scrollable(true));
   }
 
   render() {

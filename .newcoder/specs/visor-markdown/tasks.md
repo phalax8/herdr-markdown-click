@@ -32,13 +32,13 @@ owners: [Jose Manuel Aceituno]
     - [x] **T2.9** Pedir a la persona que duplique la disposición `main`, porque cambia su configuración
     - [x] **T2.10** Comprobar en la aplicación el clic en una ruta absoluta, una relativa, una inexistente, un enlace que no es `.md`, una terminal remota y una terminal sin panel que dividir. Pendiente para T9.5: la terminal remota y la terminal sin panel solo se han probado con `herdr` simulado
     - [x] **T2.11** Ejecutar `npm test` y `herdr-app check mods/markdown`
-- [ ] **T3** Neutralizar las imágenes y mostrar el estado de fichero vacío · _R3.1, R3.4_ · depende de: T1
-    - [ ] **T3.1** Añadir `withoutImages(texto)` a `core.js`: convertir cada imagen en un enlace con su texto alternativo, sin tocar bloques ni fragmentos de código
-    - [ ] **T3.2** Probar `withoutImages` con imágenes en línea, por referencia, sin texto alternativo, dentro de enlaces, en bloques de código y en código en línea
-    - [ ] **T3.3** Aplicar `withoutImages` en la vista renderizada de `viewer.js`, conservando el texto original en el documento
-    - [ ] **T3.4** Añadir a `messages.js` y `viewer.js` el mensaje «El fichero no tiene contenido.»
-    - [ ] **T3.5** Comprobar en la aplicación un fichero vacío, uno con imágenes remotas y uno con HTML, que debe verse como texto literal
-    - [ ] **T3.6** Ejecutar `npm test` y `herdr-app check mods/markdown`
+- [x] **T3** Neutralizar las imágenes y mostrar el estado de fichero vacío · _R3.1, R3.4_ · depende de: T1
+    - [x] **T3.1** Añadir `withoutImages(texto)` a `core.js`: convertir cada imagen en un enlace con su texto alternativo, sin tocar bloques ni fragmentos de código
+    - [x] **T3.2** Probar `withoutImages` con imágenes en línea, por referencia, sin texto alternativo, dentro de enlaces, en bloques de código y en código en línea
+    - [x] **T3.3** Aplicar `withoutImages` en la vista renderizada de `viewer.js`, conservando el texto original en el documento
+    - [x] **T3.4** Añadir a `messages.js` y `viewer.js` el mensaje «El fichero no tiene contenido.»
+    - [x] **T3.5** Comprobar en la aplicación un fichero vacío, uno con imágenes remotas y uno con HTML, que debe verse como texto literal
+    - [x] **T3.6** Ejecutar `npm test` y `herdr-app check mods/markdown`
 - [ ] **T4** Alternar entre la vista renderizada y el código fuente · _R5.1, R5.2, R5.3, R5.4, R6.2, R6.3_ · depende de: T3
     - [ ] **T4.1** Añadir a `viewer.js` el estado `mode` (`"rendered"` o `"source"`), independiente del documento y con `rendered` como valor inicial
     - [ ] **T4.2** Añadir a la cabecera el botón «Ver código fuente» o «Ver renderizado», con sus textos en `messages.js`
