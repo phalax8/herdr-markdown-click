@@ -1,4 +1,4 @@
-# herdr-markdown
+# herdr-markdown-click
 
 Mod para [herdr-app](https://herdr.dev) que muestra ficheros Markdown en un panel, al lado de la terminal. Es de solo lectura.
 
@@ -7,10 +7,10 @@ Mod para [herdr-app](https://herdr.dev) que muestra ficheros Markdown en un pane
 Desde la raíz del repositorio, en bash (también Git Bash en Windows):
 
 ```bash
-D=~/.config/herdr-app/mods/markdown
+D=~/.config/herdr-app/mods/markdown-click
 mkdir -p "$D"
-cp mods/markdown/*.js mods/markdown/mod.json "$D/"
-herdr-app check mods/markdown
+cp mods/markdown-click/*.js mods/markdown-click/mod.json "$D/"
+herdr-app check mods/markdown-click
 ```
 
 Para actualizar, repite los mismos comandos: herdr-app recarga el mod solo.
@@ -26,7 +26,7 @@ herdr-app do layout.clone '{"name":"main","as":"main-markdown"}'
 Después comprueba que la raíz de `~/.config/herdr-app/layouts/main-markdown.json` incluye el mod y, si no está, añádelo:
 
 ```json
-"link_handlers": ["markdown"]
+"link_handlers": ["markdown-click"]
 ```
 
 `ctrl-shift-l` cambia entre disposiciones.
@@ -43,5 +43,9 @@ Los tests necesitan Node.js 22.15 o posterior, sin dependencias:
 
 ```bash
 npm test
-herdr-app check mods/markdown
+herdr-app check mods/markdown-click
 ```
+
+## Licencia
+
+[MIT](LICENSE)

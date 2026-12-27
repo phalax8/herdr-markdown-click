@@ -1,4 +1,4 @@
-# AGENTS.md — herdr-markdown
+# AGENTS.md — herdr-markdown-click
 
 Plugin para **herdr-app** (la aplicación de escritorio de Herdr) que permite ver ficheros Markdown. En herdr-app los plugins se llaman **mods**. Todavía no hay código: el alcance se define en la primera spec, en `.newcoder/specs/`.
 

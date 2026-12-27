@@ -11,7 +11,7 @@ owners: [Jose Manuel Aceituno]
 
 ## Contexto
 
-El repositorio no tiene código todavía. Esta spec crea el primer mod, `markdown`: un visor de solo lectura que se abre al hacer clic en una ruta `.md` de la terminal o desde la paleta de comandos.
+El repositorio no tiene código todavía. Esta spec crea el primer mod, `markdown-click`: un visor de solo lectura que se abre al hacer clic en una ruta `.md` de la terminal o desde la paleta de comandos.
 
 Lo que condiciona el diseño, según `~/.config/herdr-app/AGENTS.md`, `herdr.d.ts`, `gpui-kit.d.ts` y los mods de serie:
 
@@ -71,16 +71,16 @@ flowchart LR
 
 | Componente | Responsabilidad | Ubicación |
 |---|---|---|
-| Manifiesto | `place: "none"`, tamaño de la superposición, entrada de la paleta y regla de enlaces | `mods/markdown/mod.json` |
-| Manejador de enlaces | Decide si abre el visor, avisa de rutas inexistentes o deja pasar el clic | `mods/markdown/link.js` |
-| Vista raíz | Clase `View` exportada. Elige visor o selector y les delega `init`, `render` y `close` | `mods/markdown/main.js` |
-| Selector | Lista filtrable, navegación con teclado, mensajes de vacío y de error, apertura del elegido | `mods/markdown/picker.js` |
-| Listado | Detecta git y obtiene los `.md` de la carpeta con git, PowerShell o `find` | `mods/markdown/listing.js` |
-| Visor | Cabecera con nombre y botón, vista renderizada, código fuente, carga, vacío, error y aviso | `mods/markdown/viewer.js` |
-| Documento | Lectura, vigilancia, sondeo y cancelación | `mods/markdown/document.js` |
-| Apertura | Función común que abre el visor con `pane.split` o `tab.new` | `mods/markdown/open.js` |
-| Lógica pura | Rutas, interpretación de salidas, filtro y transiciones de estado. No importa `herdr` ni `gpui-kit` | `mods/markdown/core.js` |
-| Textos | Mensajes de la interfaz en español | `mods/markdown/messages.js` |
+| Manifiesto | `place: "none"`, tamaño de la superposición, entrada de la paleta y regla de enlaces | `mods/markdown-click/mod.json` |
+| Manejador de enlaces | Decide si abre el visor, avisa de rutas inexistentes o deja pasar el clic | `mods/markdown-click/link.js` |
+| Vista raíz | Clase `View` exportada. Elige visor o selector y les delega `init`, `render` y `close` | `mods/markdown-click/main.js` |
+| Selector | Lista filtrable, navegación con teclado, mensajes de vacío y de error, apertura del elegido | `mods/markdown-click/picker.js` |
+| Listado | Detecta git y obtiene los `.md` de la carpeta con git, PowerShell o `find` | `mods/markdown-click/listing.js` |
+| Visor | Cabecera con nombre y botón, vista renderizada, código fuente, carga, vacío, error y aviso | `mods/markdown-click/viewer.js` |
+| Documento | Lectura, vigilancia, sondeo y cancelación | `mods/markdown-click/document.js` |
+| Apertura | Función común que abre el visor con `pane.split` o `tab.new` | `mods/markdown-click/open.js` |
+| Lógica pura | Rutas, interpretación de salidas, filtro y transiciones de estado. No importa `herdr` ni `gpui-kit` | `mods/markdown-click/core.js` |
+| Textos | Mensajes de la interfaz en español | `mods/markdown-click/messages.js` |
 | Pruebas | Pruebas de `core.js` con `node --test`, sin dependencias | `tests/core.test.js` |
 | Paquete | `private` y `type: "module"`, con el script `test` | `package.json` |
 | Guía | Instalación, disposición, uso y límites | `README.md` |
@@ -138,7 +138,7 @@ type Listing = {
   "palette": [{
     "title": "Abrir fichero Markdown",
     "command": "mod.open",
-    "args": { "name": "markdown" },
+    "args": { "name": "markdown-click" },
     "group": "Markdown",
     "words": "md documentación leer visor"
   }],
@@ -198,16 +198,16 @@ No hay servidor, servicios externos, compilación ni dependencias de npm. El mod
 
 **Instalación**
 
-1. Copiar `mods/markdown/` a `~/.config/herdr-app/mods/markdown/`. herdr-app recarga el mod al guardar.
+1. Copiar `mods/markdown-click/` a `~/.config/herdr-app/mods/markdown-click/`. herdr-app recarga el mod al guardar.
 2. Si la disposición activa es de serie, duplicarla: `herdr-app do layout.clone '{"name":"main","as":"main-markdown"}'`. La orden también cambia a la copia.
-3. Comprobar que la raíz de `layouts/main-markdown.json` incluye `"link_handlers": ["markdown"]`. Si no está, añadirlo.
+3. Comprobar que la raíz de `layouts/main-markdown.json` incluye `"link_handlers": ["markdown-click"]`. Si no está, añadirlo.
 
 El paso 2 lo hace la persona, porque cambia su configuración. La paleta funciona sin ese paso.
 
 **Comprobaciones**
 
 - `node --test` para `core.js`.
-- `herdr-app check mods/markdown` tras cada cambio. Comprueba las reglas, que `link.js` exporta `handleLink` y el estado inicial del selector.
+- `herdr-app check mods/markdown-click` tras cada cambio. Comprueba las reglas, que `link.js` exporta `handleLink` y el estado inicial del selector.
 - Prueba manual del visor en la aplicación, con `herdr-app status` y `herdr-app shot`. `check` no llega al visor porque no pasa `props`.
 
 El mod consulta `checking()` antes de ejecutar programas o iniciar la vigilancia.

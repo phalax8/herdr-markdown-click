@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isEmpty, withoutImages } from "../mods/markdown/core.js";
-import { messages } from "../mods/markdown/messages.js";
+import { isEmpty, withoutImages } from "../mods/markdown-click/core.js";
+import { messages } from "../mods/markdown-click/messages.js";
 
 /** Cada caso: [entrada, salida]. */
 function check(cases) {

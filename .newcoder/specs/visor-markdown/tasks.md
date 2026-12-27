@@ -11,34 +11,34 @@ owners: [Jose Manuel Aceituno]
 
 - [x] **T1** Crear el esqueleto del mod con un visor que lee y renderiza un fichero · _R3.1, R3.2, R3.3, R3.5, R6.1_
     - [x] **T1.1** Crear `package.json` con `private`, `type: "module"` y el script `test` con `node --test`, sin dependencias
-    - [x] **T1.2** Crear `mods/markdown/mod.json` con `place: "none"`, el título y el tamaño de la superposición, sin paleta ni enlaces todavía
-    - [x] **T1.3** Crear `mods/markdown/core.js` con `nextState(state, reading)` para la primera lectura (correcta y fallida) y la función que obtiene el nombre del fichero y su carpeta con separadores de Windows y POSIX
-    - [x] **T1.4** Crear `mods/markdown/messages.js` con los textos de carga y de fallo al abrir
-    - [x] **T1.5** Crear `mods/markdown/document.js` con `MarkdownDocument`: `start(cx)` lee una vez con `readTextFile`, y ofrece `state` y `stop()`
-    - [x] **T1.6** Crear `mods/markdown/viewer.js` con la cabecera (nombre del fichero), el indicador de carga, el error con la ruta y su detalle, y `TextView.markdown` con `raw_html(false)`, `selectable(true)` y `scrollable(true)`, usando los colores de `theme()` en cada `render`
-    - [x] **T1.7** Crear `mods/markdown/main.js` con la clase `View`, que delega `init`, `render` y `close` en el visor si hay `props.file` y muestra un texto provisional si no lo hay
+    - [x] **T1.2** Crear `mods/markdown-click/mod.json` con `place: "none"`, el título y el tamaño de la superposición, sin paleta ni enlaces todavía
+    - [x] **T1.3** Crear `mods/markdown-click/core.js` con `nextState(state, reading)` para la primera lectura (correcta y fallida) y la función que obtiene el nombre del fichero y su carpeta con separadores de Windows y POSIX
+    - [x] **T1.4** Crear `mods/markdown-click/messages.js` con los textos de carga y de fallo al abrir
+    - [x] **T1.5** Crear `mods/markdown-click/document.js` con `MarkdownDocument`: `start(cx)` lee una vez con `readTextFile`, y ofrece `state` y `stop()`
+    - [x] **T1.6** Crear `mods/markdown-click/viewer.js` con la cabecera (nombre del fichero), el indicador de carga, el error con la ruta y su detalle, y `TextView.markdown` con `raw_html(false)`, `selectable(true)` y `scrollable(true)`, usando los colores de `theme()` en cada `render`
+    - [x] **T1.7** Crear `mods/markdown-click/main.js` con la clase `View`, que delega `init`, `render` y `close` en el visor si hay `props.file` y muestra un texto provisional si no lo hay
     - [x] **T1.8** Escribir en `tests/core.test.js` las pruebas de `nextState` y de las funciones de rutas
-    - [x] **T1.9** Ejecutar `npm test` y `herdr-app check mods/markdown`
-    - [x] **T1.10** Copiar el mod a `~/.config/herdr-app/mods/markdown/`, abrirlo con `pane.split` y `props.file`, y comprobar un fichero legible, uno inexistente, uno de más de 1 MiB y el cambio de tema con `herdr-app status` y `herdr-app shot`
+    - [x] **T1.9** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
+    - [x] **T1.10** Copiar el mod a `~/.config/herdr-app/mods/markdown-click/`, abrirlo con `pane.split` y `props.file`, y comprobar un fichero legible, uno inexistente, uno de más de 1 MiB y el cambio de tema con `herdr-app status` y `herdr-app shot`
 - [x] **T2** Abrir el visor al hacer clic en una ruta `.md` de la terminal · _R1.1, R1.2, R1.3, R1.4, R1.5, R1.6_ · depende de: T1
     - [x] **T2.1** Añadir a `mod.json` la regla `link_handlers` con `kind: "file"` y el patrón `(?i)\.md$`
-    - [x] **T2.2** Crear `mods/markdown/open.js` con `openViewer({ file, pane, space })`: `pane.split` a la derecha del panel o, sin panel, `tab.new` en el space
-    - [x] **T2.3** Crear `mods/markdown/link.js` con `handleLink(click)`: devolver `"pass"` si `source.machine` no es `null`
+    - [x] **T2.2** Crear `mods/markdown-click/open.js` con `openViewer({ file, pane, space })`: `pane.split` a la derecha del panel o, sin panel, `tab.new` en el space
+    - [x] **T2.3** Crear `mods/markdown-click/link.js` con `handleLink(click)`: devolver `"pass"` si `source.machine` no es `null`
     - [x] **T2.4** Mostrar la notificación «No existe el fichero: {ruta}» y devolver `"handled"` si `link.path` es `null` o `readTextFile` devuelve `null`
     - [x] **T2.5** Abrir el panel igualmente si la lectura rechaza, para que el visor muestre el error
     - [x] **T2.6** Añadir el texto de ruta inexistente a `messages.js`
     - [x] **T2.7** Probar con `node --test` el patrón de la regla: `.md`, `.MD`, `.mdx`, `.txt` y rutas con espacios
-    - [x] **T2.8** Crear `README.md` con la instalación, la duplicación de la disposición de serie y la comprobación de `"link_handlers": ["markdown"]`
+    - [x] **T2.8** Crear `README.md` con la instalación, la duplicación de la disposición de serie y la comprobación de `"link_handlers": ["markdown-click"]`
     - [x] **T2.9** Pedir a la persona que duplique la disposición `main`, porque cambia su configuración
     - [x] **T2.10** Comprobar en la aplicación el clic en una ruta absoluta, una relativa, una inexistente, un enlace que no es `.md`, una terminal remota y una terminal sin panel que dividir. Pendiente para T9.5: la terminal remota y la terminal sin panel solo se han probado con `herdr` simulado
-    - [x] **T2.11** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [x] **T2.11** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [x] **T3** Neutralizar las imágenes y mostrar el estado de fichero vacío · _R3.1, R3.4_ · depende de: T1
     - [x] **T3.1** Añadir `withoutImages(texto)` a `core.js`: convertir cada imagen en un enlace con su texto alternativo, sin tocar bloques ni fragmentos de código
     - [x] **T3.2** Probar `withoutImages` con imágenes en línea, por referencia, sin texto alternativo, dentro de enlaces, en bloques de código y en código en línea
     - [x] **T3.3** Aplicar `withoutImages` en la vista renderizada de `viewer.js`, conservando el texto original en el documento
     - [x] **T3.4** Añadir a `messages.js` y `viewer.js` el mensaje «El fichero no tiene contenido.»
     - [x] **T3.5** Comprobar en la aplicación un fichero vacío, uno con imágenes remotas y uno con HTML, que debe verse como texto literal
-    - [x] **T3.6** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [x] **T3.6** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T4** Alternar entre la vista renderizada y el código fuente · _R5.1, R5.2, R5.3, R5.4, R6.2, R6.3_ · depende de: T3
     - [ ] **T4.1** Añadir a `viewer.js` el estado `mode` (`"rendered"` o `"source"`), independiente del documento y con `rendered` como valor inicial
     - [ ] **T4.2** Añadir a la cabecera el botón «Ver código fuente» o «Ver renderizado», con sus textos en `messages.js`
@@ -46,7 +46,7 @@ owners: [Jose Manuel Aceituno]
     - [ ] **T4.4** Usar en el código fuente la fuente de `settings()` y los colores de `theme()`
     - [ ] **T4.5** Comprobar en la aplicación que el botón alterna en ambos sentidos y que el código fuente muestra literalmente títulos, énfasis, imágenes y HTML
     - [ ] **T4.6** Comprobar que ninguna de las dos vistas permite escribir, pegar, cortar ni guardar
-    - [ ] **T4.7** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [ ] **T4.7** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T5** Actualizar el visor cuando el fichero cambia, desaparece o vuelve · _R4.1, R4.2, R4.3, R4.4, R6.1_ · depende de: T4
     - [ ] **T5.1** Ampliar `nextState` en `core.js`: un fallo tras haber leído conserva `text` y añade `problem`, y una lectura correcta posterior lo retira
     - [ ] **T5.2** Probar las transiciones: cambio de texto, texto igual, fichero eliminado, fichero ilegible, recuperación y primera lectura fallida que después funciona
@@ -58,27 +58,27 @@ owners: [Jose Manuel Aceituno]
     - [ ] **T5.8** Mostrar en `viewer.js` el aviso de fichero no disponible sobre el último contenido, con su texto en `messages.js`
     - [ ] **T5.9** Actualizar el `EditorState` con `set_value` sin cambiar `mode`
     - [ ] **T5.10** Comprobar en la aplicación, en ambos modos, la edición externa, el reemplazo por renombrado, la eliminación y la recreación, y anotar si se pierde la posición de lectura
-    - [ ] **T5.11** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [ ] **T5.11** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T6** Listar los ficheros `.md` de un repositorio git · _R2.2, R2.4, R2.7, R6.1_ · depende de: T1
     - [ ] **T6.1** Añadir a `core.js` la interpretación de salidas separadas por NUL, la resta de borrados, la eliminación de duplicados, la conversión a rutas absolutas y el orden por `relative`
     - [ ] **T6.2** Descartar en `core.js` cualquier ruta que quede fuera de la carpeta
     - [ ] **T6.3** Añadir a `core.js` la clasificación del fallo de detección: `safe.directory` es un error con causa y los demás indican una carpeta no versionada
-    - [ ] **T6.4** Crear `mods/markdown/listing.js` con `listMarkdown(folder)`, la detección con `git rev-parse` y las tres órdenes `git ls-files`, todas con `--no-optional-locks -c core.fsmonitor=false`
+    - [ ] **T6.4** Crear `mods/markdown-click/listing.js` con `listMarkdown(folder)`, la detección con `git rev-parse` y las tres órdenes `git ls-files`, todas con `--no-optional-locks -c core.fsmonitor=false`
     - [ ] **T6.5** Rechazar con una causa legible si git falla, se agota el tiempo o se supera la salida máxima, y también, de forma provisional, si la carpeta no está versionada
     - [ ] **T6.6** Probar las funciones puras con espacios, tildes, `.MD`, borrados, duplicados, submódulos y salida vacía
     - [ ] **T6.7** Contrastar las órdenes con un repositorio temporal que tenga ficheros seguidos, nuevos, ignorados y borrados, también desde una subcarpeta
-    - [ ] **T6.8** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [ ] **T6.8** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T7** Elegir y abrir un fichero desde la paleta de comandos · _R2.1, R2.2, R2.3, R2.5, R2.6, R2.8_ · depende de: T2, T6
     - [ ] **T7.1** Añadir a `mod.json` la entrada `palette` «Abrir fichero Markdown» con `mod.open`
     - [ ] **T7.2** Añadir a `core.js` `spaceFolder(space, panes)`, el filtro de la lista y el movimiento de la selección, con sus pruebas
-    - [ ] **T7.3** Crear `mods/markdown/picker.js`, que guarda al iniciarse el space activo y el panel enfocado
+    - [ ] **T7.3** Crear `mods/markdown-click/picker.js`, que guarda al iniciarse el space activo y el panel enfocado
     - [ ] **T7.4** Mostrar los mensajes de sin space activo, space remoto, carpeta ilegible con su causa y sin resultados, con sus textos en `messages.js`
     - [ ] **T7.5** Llamar a `listMarkdown` salvo si `checking()` es verdadero, con un indicador de carga y un aviso si el listado es parcial
     - [ ] **T7.6** Dibujar la lista filtrable con los colores de `theme()`, el teclado (escribir, arriba, abajo, Intro y Esc) y el ratón
     - [ ] **T7.7** Al elegir un fichero, cerrar la superposición y llamar a `openViewer` con el panel guardado o, si no lo hay, con el space
     - [ ] **T7.8** Sustituir en `main.js` el texto provisional por el selector cuando no hay `props.file`
     - [ ] **T7.9** Comprobar en la aplicación la apertura con teclado y ratón, un space sin ficheros `.md`, uno remoto, ninguno activo y uno sin panel enfocado
-    - [ ] **T7.10** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [ ] **T7.10** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T8** Listar los ficheros `.md` de carpetas sin git · _R2.2, R2.4, R2.5, R2.6, R6.1_ · depende de: T7
     - [ ] **T8.1** Añadir a `core.js` el escapado de la ruta para PowerShell y la interpretación de su JSON, incluidos cero resultados, uno solo y carpetas ilegibles
     - [ ] **T8.2** Añadir a `listing.js` el recorrido con PowerShell en Windows: sin seguir enlaces, con extensión exacta y salida JSON en UTF-8
@@ -88,7 +88,7 @@ owners: [Jose Manuel Aceituno]
     - [ ] **T8.6** Probar las funciones puras con comillas, corchetes, espacios y tildes en las rutas
     - [ ] **T8.7** Comprobar en la aplicación una carpeta sin git con subcarpetas, una vacía, una ilegible y una con un enlace a otra carpeta de fuera
     - [ ] **T8.8** Anotar qué sistemas no se han podido probar
-    - [ ] **T8.9** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [ ] **T8.9** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T9** Completar la guía y verificar todos los requisitos en la aplicación · _transversal_ · depende de: T2, T5, T8
     - [ ] **T9.1** Completar `README.md` con el uso desde la terminal y la paleta, el teclado del selector y la actualización automática
     - [ ] **T9.2** Documentar los límites: 1 MiB y UTF-8, imágenes y HTML sin cargar, submódulos y repositorios anidados, `git` necesario para excluir ignorados, y nombres sueltos o rutas con barra invertida
@@ -98,4 +98,4 @@ owners: [Jose Manuel Aceituno]
     - [ ] **T9.6** Comprobar con `git status` y las fechas de modificación que usar el visor y el selector no cambia ningún fichero del proyecto
     - [ ] **T9.7** Comprobar que el visor reaparece con su fichero al reiniciar herdr-app
     - [ ] **T9.8** Actualizar `AGENTS.md`, que todavía indica que no hay código, con la estructura del mod y `npm test`
-    - [ ] **T9.9** Ejecutar por última vez `npm test` y `herdr-app check mods/markdown`
+    - [ ] **T9.9** Ejecutar por última vez `npm test` y `herdr-app check mods/markdown-click`

@@ -17,7 +17,7 @@ registerHooks({
       ? { url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true }
       : next(specifier, context),
 });
-const { handleLink } = await import("../mods/markdown/link.js");
+const { handleLink } = await import("../mods/markdown-click/link.js");
 
 const click = (link = {}, from = {}) => ({
   link: { kind: "file", raw: "docs/a.md", path: "C:\\p\\docs\\a.md", ...link },
@@ -32,7 +32,7 @@ beforeEach(() => {
 test("visor-markdown:R1.1 abre el fichero a la derecha de la terminal del clic", async () => {
   assert.equal(await handleLink(click()), "handled");
   assert.deepEqual(herdr.calls, [
-    ["pane.split", { direction: "right", pane: "p1", mod: "markdown", props: { file: "C:\\p\\docs\\a.md" } }],
+    ["pane.split", { direction: "right", pane: "p1", mod: "markdown-click", props: { file: "C:\\p\\docs\\a.md" } }],
   ]);
 });
 
@@ -44,7 +44,7 @@ test("visor-markdown:R1.3 abre la ruta que herdr-app ha resuelto, no el texto de
 test("sin panel que dividir, abre una pestaña en el space de la terminal", async () => {
   await handleLink(click({}, { pane: null }));
   assert.deepEqual(herdr.calls, [
-    ["tab.new", { name: "a.md", space: "s1", mod: "markdown", props: { file: "C:\\p\\docs\\a.md" } }],
+    ["tab.new", { name: "a.md", space: "s1", mod: "markdown-click", props: { file: "C:\\p\\docs\\a.md" } }],
   ]);
 });
 
@@ -73,7 +73,7 @@ test("visor-markdown:R1.6 en una terminal de otra máquina deja pasar el clic si
 });
 
 test("visor-markdown:R1.4 la regla solo acepta ficheros .md", () => {
-  const { link_handlers: rules } = JSON.parse(readFileSync(new URL("../mods/markdown/mod.json", import.meta.url), "utf8"));
+  const { link_handlers: rules } = JSON.parse(readFileSync(new URL("../mods/markdown-click/mod.json", import.meta.url), "utf8"));
   assert.equal(rules.length, 1);
   assert.equal(rules[0].kind, "file");
   // Rust escribe la opción dentro del patrón; JavaScript, aparte.

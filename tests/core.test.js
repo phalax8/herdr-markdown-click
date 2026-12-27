@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LOADING, nextState, splitPath } from "../mods/markdown/core.js";
-import { messages } from "../mods/markdown/messages.js";
+import { LOADING, nextState, splitPath } from "../mods/markdown-click/core.js";
+import { messages } from "../mods/markdown-click/messages.js";
 
 test("visor-markdown:R3.3 el documento empieza cargando, sin texto ni problema", () => {
   assert.deepEqual(LOADING, { phase: "loading", text: null, problem: null });
