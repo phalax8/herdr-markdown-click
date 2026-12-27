@@ -57,7 +57,7 @@ owners: [Jose Manuel Aceituno]
     - [x] **T5.7** No sondear con `window()?.visible === false` y cancelar el ciclo y la vigilancia en `stop()` al cerrar el panel
     - [x] **T5.8** Mostrar en `viewer.js` el aviso de fichero no disponible sobre el último contenido, con su texto en `messages.js`
     - [x] **T5.9** Actualizar el `EditorState` con `set_value` sin cambiar `mode`
-    - [x] **T5.10** Comprobar en la aplicación, en ambos modos, la edición externa, el reemplazo por renombrado, la eliminación y la recreación, y anotar si se pierde la posición de lectura (comprobado todo menos la posición de lectura, que exige desplazarse a mano: pendiente para T9.5)
+    - [x] **T5.10** Comprobar en la aplicación, en ambos modos, la edición externa, el reemplazo por renombrado, la eliminación y la recreación, y anotar si se pierde la posición de lectura (la vista renderizada no vuelve al principio al actualizarse; el código fuente vuelve a la línea 1, porque `EditorState` no permite leer ni restaurar el desplazamiento: límite aceptado, se documenta en T9.2)
     - [x] **T5.11** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T6** Listar los ficheros `.md` de un repositorio git · _R2.2, R2.4, R2.7, R6.1_ · depende de: T1
     - [ ] **T6.1** Añadir a `core.js` la interpretación de salidas separadas por NUL, la resta de borrados, la eliminación de duplicados, la conversión a rutas absolutas y el orden por `relative`
@@ -91,7 +91,7 @@ owners: [Jose Manuel Aceituno]
     - [ ] **T8.9** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T9** Completar la guía y verificar todos los requisitos en la aplicación · _transversal_ · depende de: T2, T5, T8
     - [ ] **T9.1** Completar `README.md` con el uso desde la terminal y la paleta, el teclado del selector y la actualización automática
-    - [ ] **T9.2** Documentar los límites: 1 MiB y UTF-8, imágenes y HTML sin cargar, submódulos y repositorios anidados, `git` necesario para excluir ignorados, y nombres sueltos o rutas con barra invertida
+    - [ ] **T9.2** Documentar los límites: 1 MiB y UTF-8, imágenes y HTML sin cargar, pérdida de la posición de lectura en el código fuente al actualizarse, submódulos y repositorios anidados, `git` necesario para excluir ignorados, y nombres sueltos o rutas con barra invertida
     - [ ] **T9.3** Avisar en `README.md` de que una disposición duplicada deja de recibir las mejoras de `main`
     - [ ] **T9.4** Añadir a `README.md` una lista de comprobación manual por requisito
     - [ ] **T9.5** Recorrer la lista en la aplicación con `herdr-app status` y `herdr-app shot`, y registrar el resultado de cada criterio
