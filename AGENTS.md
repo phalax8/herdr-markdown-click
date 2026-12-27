@@ -1,6 +1,6 @@
 # AGENTS.md — herdr-markdown-click
 
-Plugin para **herdr-app** (la aplicación de escritorio de Herdr) que permite ver ficheros Markdown. En herdr-app los plugins se llaman **mods**. Todavía no hay código: el alcance se define en la primera spec, en `.newcoder/specs/`.
+Plugin para **herdr-app** (la aplicación de escritorio de Herdr) que permite ver ficheros Markdown. En herdr-app los plugins se llaman **mods**. El alcance y el diseño están en `.newcoder/specs/visor-markdown/`.
 
 ## Plataforma
 
@@ -10,10 +10,28 @@ Plugin para **herdr-app** (la aplicación de escritorio de Herdr) que permite ve
 - `TextView.markdown(id, texto)` ya dibuja Markdown.
 - Usa los colores de `theme()` para seguir el tema de la persona.
 
+## Estructura
+
+- `mods/markdown-click/`: el mod, sin compilación ni dependencias.
+  - `main.js` elige la vista: con `props().file`, el visor (`viewer.js`); sin él, el selector (`picker.js`).
+  - `link.js` atiende el clic en la terminal y `open.js` abre el visor.
+  - `document.js` lee y vigila el fichero. `listing.js` lista los `.md` con git, PowerShell o `find`.
+  - `core.js` es lógica pura: no importa `herdr` ni `gpui-kit`. `messages.js` tiene los textos.
+- `tests/`: tests con `node --test`. `tests/herdr.js` simula los módulos de herdr-app.
+
+## Lo que la referencia no aclara
+
+- `init(props)` no recibe las `props` del panel: se leen con `props()`.
+- `EditorState` no se puede crear ni cambiar dentro de `render`.
+- `pane.split` se lleva el foco.
+- Los enlaces de la terminal solo llegan a un mod en disposiciones personales.
+
 ## Comprobaciones
 
+- `npm test` tras cada cambio. El nombre de cada test lleva el criterio que prueba (`visor-markdown:R1.2`).
 - `herdr-app check <carpeta del mod>` tras cada cambio. No prueba los estados asíncronos: pruébalo también en la aplicación.
 - `herdr-app status` muestra los errores de la ventana y `herdr-app shot` guarda una captura.
+- La lista de comprobación manual está en `README.md`.
 
 ## Convenciones
 
