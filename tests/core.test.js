@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LOADING, nextState, splitPath } from "../mods/markdown-click/core.js";
+import { LOADING, nextState, sameState, splitPath } from "../mods/markdown-click/core.js";
 import { messages } from "../mods/markdown-click/messages.js";
 
 test("visor-markdown:R3.3 el documento empieza cargando, sin texto ni problema", () => {
@@ -46,4 +46,27 @@ test("splitPath separa nombre y carpeta en Windows y POSIX", () => {
     ["/home/ana/con\\barra.md", "con\\barra.md", "/home/ana"],
   ];
   for (const [file, name, folder] of cases) assert.deepEqual(splitPath(file), { name, folder }, file);
+});
+
+test("visor-markdown:R4.1 una lectura posterior trae el texto nuevo", () => {
+  const before = nextState(LOADING, { text: "a" });
+  assert.ok(sameState(before, nextState(before, { text: "a" })));
+  const after = nextState(before, { text: "b" });
+  assert.deepEqual(after, { phase: "ready", text: "b", problem: null });
+  assert.ok(!sameState(before, after));
+});
+
+test("visor-markdown:R4.3 un fallo tras haber leído conserva el texto, aunque estuviera vacío", () => {
+  for (const text of ["a", ""]) {
+    const before = nextState(LOADING, { text });
+    assert.deepEqual(nextState(before, { text: null }), { phase: "ready", text, problem: { kind: "missing" } });
+    assert.deepEqual(nextState(before, { error: "x" }), { phase: "ready", text, problem: { kind: "unreadable", detail: "x" } });
+  }
+});
+
+test("visor-markdown:R4.4 una lectura correcta retira el problema", () => {
+  const lost = nextState(nextState(LOADING, { text: "a" }), { text: null });
+  assert.deepEqual(nextState(lost, { text: "a" }), { phase: "ready", text: "a", problem: null });
+  const failed = nextState(LOADING, { text: null });
+  assert.deepEqual(nextState(failed, { text: "b" }), { phase: "ready", text: "b", problem: null });
 });

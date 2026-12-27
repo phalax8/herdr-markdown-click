@@ -8,5 +8,6 @@ export const messages = {
   empty: "El fichero no tiene contenido.",
   image: "imagen",
   missing: "El fichero no existe.",
+  unavailable: "El fichero ya no está disponible. Se muestra el último contenido leído.",
   noFile: "No se ha indicado ningún fichero.",
 };

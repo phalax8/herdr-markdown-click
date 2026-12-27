@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { all, herdr, texts } from "./herdr.js";
+import { all, fakeContext, herdr, texts } from "./herdr.js";
 
 const { Viewer } = await import("../mods/markdown-click/viewer.js");
 
@@ -8,16 +8,15 @@ beforeEach(() => herdr.reset());
 
 const SOURCE = "# Título\n\n*énfasis* ![img](a.png) <b>x</b>\n";
 
-/** Un visor abierto; `load()` termina la lectura. */
+/** Un visor abierto; `load()` termina la primera lectura. */
 function open(read = async () => SOURCE) {
   herdr.read = read;
-  let task;
-  const cx = { notified: 0, notify() { this.notified += 1; }, spawn: (run) => { task = run(cx); } };
+  const cx = fakeContext();
   const viewer = new Viewer("C:\\p\\guía.md");
   viewer.init(cx);
   const find = (kind) => all(viewer.render()).find((element) => element.kind === kind);
   const button = () => all(viewer.render()).find((element) => element.props.id === "toggle-mode");
-  return { viewer, cx, find, button, load: () => task, click: () => button().props.on_click({}, cx) };
+  return { viewer, cx, find, button, load: () => cx.settle(), click: () => button().props.on_click({}, cx) };
 }
 
 test("visor-markdown:R3.3 mientras lee muestra el indicador de carga", async () => {
@@ -103,4 +102,47 @@ test("al cerrar libera el editor", async () => {
   click();
   viewer.close();
   assert.ok(herdr.editors[0].released);
+});
+
+test("visor-markdown:R4.1 visor-markdown:R4.2 un cambio se ve en la vista activa, sin cambiar de vista", async () => {
+  const { cx, find, load, click } = open();
+  await load();
+  herdr.read = async () => "nuevo";
+  herdr.watches.at(-1).change();
+  await cx.advance(250);
+  assert.equal(find("markdown").args[1], "nuevo");
+  click();
+  herdr.read = async () => "más nuevo";
+  herdr.watches.at(-1).change();
+  await cx.advance(250);
+  assert.equal(find("markdown"), undefined);
+  assert.equal(find("editor").args[0].value, "más nuevo");
+  assert.equal(herdr.editors.length, 1);
+});
+
+test("visor-markdown:R4.2 un cambio con el código fuente oculto se ve al volver a él", async () => {
+  const { cx, find, load, click } = open();
+  await load();
+  click();
+  click();
+  herdr.read = async () => "nuevo";
+  herdr.watches.at(-1).change();
+  await cx.advance(250);
+  click();
+  assert.equal(find("editor").args[0].value, "nuevo");
+});
+
+test("visor-markdown:R4.3 visor-markdown:R4.4 el aviso acompaña al último contenido y se retira al volver el fichero", async () => {
+  const { viewer, cx, find, load } = open(async () => "texto");
+  const notice = "El fichero ya no está disponible. Se muestra el último contenido leído.";
+  await load();
+  herdr.read = async () => null;
+  herdr.watches.at(-1).change();
+  await cx.advance(400);
+  assert.ok(texts(viewer.render()).includes(notice));
+  assert.equal(find("markdown").args[1], "texto");
+  herdr.read = async () => "ha vuelto";
+  await cx.advance(2000);
+  assert.ok(!texts(viewer.render()).includes(notice));
+  assert.equal(find("markdown").args[1], "ha vuelto");
 });

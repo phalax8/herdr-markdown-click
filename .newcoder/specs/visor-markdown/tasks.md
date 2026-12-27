@@ -47,18 +47,18 @@ owners: [Jose Manuel Aceituno]
     - [x] **T4.5** Comprobar en la aplicación que el botón alterna en ambos sentidos y que el código fuente muestra literalmente títulos, énfasis, imágenes y HTML
     - [x] **T4.6** Comprobar que ninguna de las dos vistas permite escribir, pegar, cortar ni guardar
     - [x] **T4.7** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
-- [ ] **T5** Actualizar el visor cuando el fichero cambia, desaparece o vuelve · _R4.1, R4.2, R4.3, R4.4, R6.1_ · depende de: T4
-    - [ ] **T5.1** Ampliar `nextState` en `core.js`: un fallo tras haber leído conserva `text` y añade `problem`, y una lectura correcta posterior lo retira
-    - [ ] **T5.2** Probar las transiciones: cambio de texto, texto igual, fichero eliminado, fichero ilegible, recuperación y primera lectura fallida que después funciona
-    - [ ] **T5.3** Armar en `document.js` `watchFolder` sobre la carpeta antes de la primera lectura, salvo si `checking()` es verdadero
-    - [ ] **T5.4** Implementar el ciclo: esperar un aviso o 10 s, agrupar durante 250 ms tras un aviso, releer y llamar a `onChange` solo si cambia el texto o el estado
-    - [ ] **T5.5** Confirmar con una segunda lectura a los 150 ms un `null` posterior a una lectura correcta
-    - [ ] **T5.6** Sondear cada 2 s si el fichero no está disponible o falla la vigilancia, e intentar rearmarla cada 30 s
-    - [ ] **T5.7** No sondear con `window()?.visible === false` y cancelar el ciclo y la vigilancia en `stop()` al cerrar el panel
-    - [ ] **T5.8** Mostrar en `viewer.js` el aviso de fichero no disponible sobre el último contenido, con su texto en `messages.js`
-    - [ ] **T5.9** Actualizar el `EditorState` con `set_value` sin cambiar `mode`
-    - [ ] **T5.10** Comprobar en la aplicación, en ambos modos, la edición externa, el reemplazo por renombrado, la eliminación y la recreación, y anotar si se pierde la posición de lectura
-    - [ ] **T5.11** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
+- [x] **T5** Actualizar el visor cuando el fichero cambia, desaparece o vuelve · _R4.1, R4.2, R4.3, R4.4, R6.1_ · depende de: T4
+    - [x] **T5.1** Ampliar `nextState` en `core.js`: un fallo tras haber leído conserva `text` y añade `problem`, y una lectura correcta posterior lo retira
+    - [x] **T5.2** Probar las transiciones: cambio de texto, texto igual, fichero eliminado, fichero ilegible, recuperación y primera lectura fallida que después funciona
+    - [x] **T5.3** Armar en `document.js` `watchFolder` sobre la carpeta antes de la primera lectura, salvo si `checking()` es verdadero
+    - [x] **T5.4** Implementar el ciclo: esperar un aviso o 10 s, agrupar durante 250 ms tras un aviso, releer y llamar a `onChange` solo si cambia el texto o el estado
+    - [x] **T5.5** Confirmar con una segunda lectura a los 150 ms un `null` posterior a una lectura correcta
+    - [x] **T5.6** Sondear cada 2 s si el fichero no está disponible o falla la vigilancia, e intentar rearmarla cada 30 s
+    - [x] **T5.7** No sondear con `window()?.visible === false` y cancelar el ciclo y la vigilancia en `stop()` al cerrar el panel
+    - [x] **T5.8** Mostrar en `viewer.js` el aviso de fichero no disponible sobre el último contenido, con su texto en `messages.js`
+    - [x] **T5.9** Actualizar el `EditorState` con `set_value` sin cambiar `mode`
+    - [x] **T5.10** Comprobar en la aplicación, en ambos modos, la edición externa, el reemplazo por renombrado, la eliminación y la recreación, y anotar si se pierde la posición de lectura (comprobado todo menos la posición de lectura, que exige desplazarse a mano: pendiente para T9.5)
+    - [x] **T5.11** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T6** Listar los ficheros `.md` de un repositorio git · _R2.2, R2.4, R2.7, R6.1_ · depende de: T1
     - [ ] **T6.1** Añadir a `core.js` la interpretación de salidas separadas por NUL, la resta de borrados, la eliminación de duplicados, la conversión a rutas absolutas y el orden por `relative`
     - [ ] **T6.2** Descartar en `core.js` cualquier ruta que quede fuera de la carpeta

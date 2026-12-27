@@ -11,19 +11,25 @@ import { messages } from "./messages.js";
 export const LOADING = Object.freeze({ phase: "loading", text: null, problem: null });
 
 /**
- * Estado del documento tras una lectura.
- * @param {DocumentState} _state
+ * Estado del documento tras una lectura. Un fallo después de haber leído conserva el último texto.
+ * @param {DocumentState} state
  * @param {Reading} reading
  * @returns {DocumentState}
  */
-export function nextState(_state, reading) {
+export function nextState(state, reading) {
+  if (!("error" in reading) && reading.text !== null) return { phase: "ready", text: reading.text, problem: null };
+  /** @type {Problem} */
+  let problem = { kind: "missing" };
   if ("error" in reading) {
     const { error } = reading;
-    const detail = error instanceof Error ? error.message : String(error);
-    return { phase: "failed", text: null, problem: { kind: "unreadable", detail } };
+    problem = { kind: "unreadable", detail: error instanceof Error ? error.message : String(error) };
   }
-  if (reading.text === null) return { phase: "failed", text: null, problem: { kind: "missing" } };
-  return { phase: "ready", text: reading.text, problem: null };
+  return { phase: state.text === null ? "failed" : "ready", text: state.text, problem };
+}
+
+/** Si dos estados se ven igual. */
+export function sameState(/** @type {DocumentState} */ a, /** @type {DocumentState} */ b) {
+  return a.phase === b.phase && a.text === b.text && a.problem?.kind === b.problem?.kind && a.problem?.detail === b.problem?.detail;
 }
 
 /**

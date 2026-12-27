@@ -41,9 +41,11 @@ export class Viewer {
     cx.notify();
   }
 
-  /** El editor solo se puede crear fuera de `render`, y no hace falta hasta ver el código fuente. */
+  /** El editor solo se puede tocar fuera de `render`, y no hace falta hasta ver el código fuente. */
   prepareEditor() {
     const { text } = this.document.state;
+    if (this.editor && this.editorText !== text) this.editor.set_value(text);
+    this.editorText = text;
     if (this.editor || this.mode !== "source" || text === null) return;
     // "txt" y no "markdown": el texto se ve literal, sin negritas ni cursivas.
     this.editor = EditorState.new({ language: "txt", value: text, readonly: true, soft_wrap: true, folding: false });
@@ -76,6 +78,18 @@ export class Viewer {
       );
   }
 
+  notice(colors) {
+    return div()
+      .flex_none()
+      .px(12)
+      .py(6)
+      .border_b(1)
+      .border_color(colors.border)
+      .text_size(12)
+      .text_color(colors.blocked)
+      .child(messages.unavailable);
+  }
+
   body(colors) {
     const { phase, text, problem } = this.document.state;
     if (phase === "loading") return div().p(16).text_color(colors.muted).child(messages.loading);
@@ -99,12 +113,14 @@ export class Viewer {
 
   render() {
     const colors = theme();
+    const { phase, problem } = this.document.state;
     return v_flex()
       .size_full()
       .bg(colors.background)
       .text_color(colors.foreground)
       .text_size(13)
       .child(this.header(colors))
+      .children(phase === "ready" && problem ? [this.notice(colors)] : [])
       .child(div().flex_1().min_h(0).w_full().child(this.body(colors)));
   }
 }
