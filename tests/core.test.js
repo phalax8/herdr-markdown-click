@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LOADING, nextState, splitPath } from "../mods/markdown/core.js";
+import { messages } from "../mods/markdown/messages.js";
+
+test("visor-markdown:R3.3 el documento empieza cargando, sin texto ni problema", () => {
+  assert.deepEqual(LOADING, { phase: "loading", text: null, problem: null });
+});
+
+test("visor-markdown:R3.1 una lectura correcta deja el texto listo, sin cambiarlo", () => {
+  const text = "# Título\r\n\r\n**Ñandú**\n";
+  assert.deepEqual(nextState(LOADING, { text }), { phase: "ready", text, problem: null });
+});
+
+test("un fichero vacío se ha leído bien", () => {
+  assert.deepEqual(nextState(LOADING, { text: "" }), { phase: "ready", text: "", problem: null });
+});
+
+test("visor-markdown:R3.5 un fichero que no existe es un fallo", () => {
+  assert.deepEqual(nextState(LOADING, { text: null }), { phase: "failed", text: null, problem: { kind: "missing" } });
+});
+
+test("visor-markdown:R3.5 un fallo de lectura conserva su detalle", () => {
+  for (const error of [new Error("demasiado grande"), "demasiado grande"]) {
+    assert.deepEqual(nextState(LOADING, { error }), {
+      phase: "failed",
+      text: null,
+      problem: { kind: "unreadable", detail: "demasiado grande" },
+    });
+  }
+});
+
+test("visor-markdown:R3.5 el mensaje de error incluye la ruta", () => {
+  assert.ok(messages.cannotRead("C:\\docs\\guía.md").includes("C:\\docs\\guía.md"));
+});
+
+test("splitPath separa nombre y carpeta en Windows y POSIX", () => {
+  const cases = [
+    ["C:\\docs\\mi guía.md", "mi guía.md", "C:\\docs"],
+    ["C:/docs/a.md", "a.md", "C:/docs"],
+    ["C:\\docs/sub\\a.md", "a.md", "C:\\docs/sub"],
+    ["C:\\a.md", "a.md", "C:\\"],
+    ["\\\\servidor\\recurso\\a.md", "a.md", "\\\\servidor\\recurso"],
+    ["/home/ana/a.md", "a.md", "/home/ana"],
+    ["/a.md", "a.md", "/"],
+    ["/home/ana/con\\barra.md", "con\\barra.md", "/home/ana"],
+  ];
+  for (const [file, name, folder] of cases) assert.deepEqual(splitPath(file), { name, folder }, file);
+});

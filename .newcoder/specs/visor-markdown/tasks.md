@@ -9,17 +9,17 @@ owners: [Jose Manuel Aceituno]
 
 # Tareas: visor-markdown
 
-- [ ] **T1** Crear el esqueleto del mod con un visor que lee y renderiza un fichero · _R3.1, R3.2, R3.3, R3.5, R6.1_
-    - [ ] **T1.1** Crear `package.json` con `private`, `type: "module"` y el script `test` con `node --test`, sin dependencias
-    - [ ] **T1.2** Crear `mods/markdown/mod.json` con `place: "none"`, el título y el tamaño de la superposición, sin paleta ni enlaces todavía
-    - [ ] **T1.3** Crear `mods/markdown/core.js` con `nextState(state, reading)` para la primera lectura (correcta y fallida) y la función que obtiene el nombre del fichero y su carpeta con separadores de Windows y POSIX
-    - [ ] **T1.4** Crear `mods/markdown/messages.js` con los textos de carga y de fallo al abrir
-    - [ ] **T1.5** Crear `mods/markdown/document.js` con `MarkdownDocument`: `start(cx)` lee una vez con `readTextFile`, y ofrece `state` y `stop()`
-    - [ ] **T1.6** Crear `mods/markdown/viewer.js` con la cabecera (nombre del fichero), el indicador de carga, el error con la ruta y su detalle, y `TextView.markdown` con `raw_html(false)`, `selectable(true)` y `scrollable(true)`, usando los colores de `theme()` en cada `render`
-    - [ ] **T1.7** Crear `mods/markdown/main.js` con la clase `View`, que delega `init`, `render` y `close` en el visor si hay `props.file` y muestra un texto provisional si no lo hay
-    - [ ] **T1.8** Escribir en `tests/core.test.js` las pruebas de `nextState` y de las funciones de rutas
-    - [ ] **T1.9** Ejecutar `npm test` y `herdr-app check mods/markdown`
-    - [ ] **T1.10** Copiar el mod a `~/.config/herdr-app/mods/markdown/`, abrirlo con `pane.split` y `props.file`, y comprobar un fichero legible, uno inexistente, uno de más de 1 MiB y el cambio de tema con `herdr-app status` y `herdr-app shot`
+- [x] **T1** Crear el esqueleto del mod con un visor que lee y renderiza un fichero · _R3.1, R3.2, R3.3, R3.5, R6.1_
+    - [x] **T1.1** Crear `package.json` con `private`, `type: "module"` y el script `test` con `node --test`, sin dependencias
+    - [x] **T1.2** Crear `mods/markdown/mod.json` con `place: "none"`, el título y el tamaño de la superposición, sin paleta ni enlaces todavía
+    - [x] **T1.3** Crear `mods/markdown/core.js` con `nextState(state, reading)` para la primera lectura (correcta y fallida) y la función que obtiene el nombre del fichero y su carpeta con separadores de Windows y POSIX
+    - [x] **T1.4** Crear `mods/markdown/messages.js` con los textos de carga y de fallo al abrir
+    - [x] **T1.5** Crear `mods/markdown/document.js` con `MarkdownDocument`: `start(cx)` lee una vez con `readTextFile`, y ofrece `state` y `stop()`
+    - [x] **T1.6** Crear `mods/markdown/viewer.js` con la cabecera (nombre del fichero), el indicador de carga, el error con la ruta y su detalle, y `TextView.markdown` con `raw_html(false)`, `selectable(true)` y `scrollable(true)`, usando los colores de `theme()` en cada `render`
+    - [x] **T1.7** Crear `mods/markdown/main.js` con la clase `View`, que delega `init`, `render` y `close` en el visor si hay `props.file` y muestra un texto provisional si no lo hay
+    - [x] **T1.8** Escribir en `tests/core.test.js` las pruebas de `nextState` y de las funciones de rutas
+    - [x] **T1.9** Ejecutar `npm test` y `herdr-app check mods/markdown`
+    - [x] **T1.10** Copiar el mod a `~/.config/herdr-app/mods/markdown/`, abrirlo con `pane.split` y `props.file`, y comprobar un fichero legible, uno inexistente, uno de más de 1 MiB y el cambio de tema con `herdr-app status` y `herdr-app shot`
 - [ ] **T2** Abrir el visor al hacer clic en una ruta `.md` de la terminal · _R1.1, R1.2, R1.3, R1.4, R1.5, R1.6_ · depende de: T1
     - [ ] **T2.1** Añadir a `mod.json` la regla `link_handlers` con `kind: "file"` y el patrón `(?i)\.md$`
     - [ ] **T2.2** Crear `mods/markdown/open.js` con `openViewer({ file, pane, space })`: `pane.split` a la derecha del panel o, sin panel, `tab.new` en el space
