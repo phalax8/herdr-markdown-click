@@ -1,22 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
 import { beforeEach, test } from "node:test";
+import { herdr } from "./herdr.js";
 
-// "herdr" solo existe dentro de herdr-app: aquí se simula lo que usa link.js.
-const herdr = (globalThis.herdrStub = { calls: [], read: async () => "# Hola" });
-const source = `
-  const stub = globalThis.herdrStub;
-  export const run = (name, args) => stub.calls.push([name, args]);
-  export const notify = (toast) => stub.calls.push(["notify", toast]);
-  export const readTextFile = (path) => stub.read(path);
-`;
-registerHooks({
-  resolve: (specifier, context, next) =>
-    specifier === "herdr"
-      ? { url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true }
-      : next(specifier, context),
-});
 const { handleLink } = await import("../mods/markdown-click/link.js");
 
 const click = (link = {}, from = {}) => ({
@@ -24,10 +10,7 @@ const click = (link = {}, from = {}) => ({
   source: { terminal: "t1", machine: null, cwd: "C:\\p", pane: "p1", tab: "tb1", space: "s1", ...from },
 });
 
-beforeEach(() => {
-  herdr.calls = [];
-  herdr.read = async () => "# Hola";
-});
+beforeEach(() => herdr.reset());
 
 test("visor-markdown:R1.1 abre el fichero a la derecha de la terminal del clic", async () => {
   assert.equal(await handleLink(click()), "handled");
