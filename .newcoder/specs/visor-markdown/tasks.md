@@ -20,18 +20,18 @@ owners: [Jose Manuel Aceituno]
     - [x] **T1.8** Escribir en `tests/core.test.js` las pruebas de `nextState` y de las funciones de rutas
     - [x] **T1.9** Ejecutar `npm test` y `herdr-app check mods/markdown`
     - [x] **T1.10** Copiar el mod a `~/.config/herdr-app/mods/markdown/`, abrirlo con `pane.split` y `props.file`, y comprobar un fichero legible, uno inexistente, uno de más de 1 MiB y el cambio de tema con `herdr-app status` y `herdr-app shot`
-- [ ] **T2** Abrir el visor al hacer clic en una ruta `.md` de la terminal · _R1.1, R1.2, R1.3, R1.4, R1.5, R1.6_ · depende de: T1
-    - [ ] **T2.1** Añadir a `mod.json` la regla `link_handlers` con `kind: "file"` y el patrón `(?i)\.md$`
-    - [ ] **T2.2** Crear `mods/markdown/open.js` con `openViewer({ file, pane, space })`: `pane.split` a la derecha del panel o, sin panel, `tab.new` en el space
-    - [ ] **T2.3** Crear `mods/markdown/link.js` con `handleLink(click)`: devolver `"pass"` si `source.machine` no es `null`
-    - [ ] **T2.4** Mostrar la notificación «No existe el fichero: {ruta}» y devolver `"handled"` si `link.path` es `null` o `readTextFile` devuelve `null`
-    - [ ] **T2.5** Abrir el panel igualmente si la lectura rechaza, para que el visor muestre el error
-    - [ ] **T2.6** Añadir el texto de ruta inexistente a `messages.js`
-    - [ ] **T2.7** Probar con `node --test` el patrón de la regla: `.md`, `.MD`, `.mdx`, `.txt` y rutas con espacios
-    - [ ] **T2.8** Crear `README.md` con la instalación, la duplicación de la disposición de serie y la comprobación de `"link_handlers": ["markdown"]`
-    - [ ] **T2.9** Pedir a la persona que duplique la disposición `main`, porque cambia su configuración
-    - [ ] **T2.10** Comprobar en la aplicación el clic en una ruta absoluta, una relativa, una inexistente, un enlace que no es `.md`, una terminal remota y una terminal sin panel que dividir
-    - [ ] **T2.11** Ejecutar `npm test` y `herdr-app check mods/markdown`
+- [x] **T2** Abrir el visor al hacer clic en una ruta `.md` de la terminal · _R1.1, R1.2, R1.3, R1.4, R1.5, R1.6_ · depende de: T1
+    - [x] **T2.1** Añadir a `mod.json` la regla `link_handlers` con `kind: "file"` y el patrón `(?i)\.md$`
+    - [x] **T2.2** Crear `mods/markdown/open.js` con `openViewer({ file, pane, space })`: `pane.split` a la derecha del panel o, sin panel, `tab.new` en el space
+    - [x] **T2.3** Crear `mods/markdown/link.js` con `handleLink(click)`: devolver `"pass"` si `source.machine` no es `null`
+    - [x] **T2.4** Mostrar la notificación «No existe el fichero: {ruta}» y devolver `"handled"` si `link.path` es `null` o `readTextFile` devuelve `null`
+    - [x] **T2.5** Abrir el panel igualmente si la lectura rechaza, para que el visor muestre el error
+    - [x] **T2.6** Añadir el texto de ruta inexistente a `messages.js`
+    - [x] **T2.7** Probar con `node --test` el patrón de la regla: `.md`, `.MD`, `.mdx`, `.txt` y rutas con espacios
+    - [x] **T2.8** Crear `README.md` con la instalación, la duplicación de la disposición de serie y la comprobación de `"link_handlers": ["markdown"]`
+    - [x] **T2.9** Pedir a la persona que duplique la disposición `main`, porque cambia su configuración
+    - [x] **T2.10** Comprobar en la aplicación el clic en una ruta absoluta, una relativa, una inexistente, un enlace que no es `.md`, una terminal remota y una terminal sin panel que dividir. Pendiente para T9.5: la terminal remota y la terminal sin panel solo se han probado con `herdr` simulado
+    - [x] **T2.11** Ejecutar `npm test` y `herdr-app check mods/markdown`
 - [ ] **T3** Neutralizar las imágenes y mostrar el estado de fichero vacío · _R3.1, R3.4_ · depende de: T1
     - [ ] **T3.1** Añadir `withoutImages(texto)` a `core.js`: convertir cada imagen en un enlace con su texto alternativo, sin tocar bloques ni fragmentos de código
     - [ ] **T3.2** Probar `withoutImages` con imágenes en línea, por referencia, sin texto alternativo, dentro de enlaces, en bloques de código y en código en línea

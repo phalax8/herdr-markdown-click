@@ -1,5 +1,6 @@
 {
   "place": "none",
   "title": "Markdown",
-  "overlay": { "kind": "dialog", "width": 640, "height": 0.7 }
+  "overlay": { "kind": "dialog", "width": 640, "height": 0.7 },
+  "link_handlers": [{ "kind": "file", "pattern": "(?i)\\.md$" }]
 }
