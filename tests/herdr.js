@@ -1,11 +1,15 @@
 // "herdr", "gpui-kit" y "gpui-base" solo existen dentro de herdr-app: aquí se simula lo que usa el mod.
 import { registerHooks } from "node:module";
 
+const noExec = async (command) => { throw new Error(`exec sin simular: ${command}`); };
+
 /** Lo que el mod ha pedido (`calls`) y lo que recibe al leer (`read`). */
 export const herdr = (globalThis.herdrStub = {
   calls: [],
   editors: [],
   read: async () => "# Hola",
+  /** Lo que hace `exec(command, args, options)`. */
+  exec: noExec,
   /** Vigilancias pedidas: `change()` avisa y `fail()` las hace fallar. */
   watches: [],
   watchError: null,
@@ -16,6 +20,7 @@ export const herdr = (globalThis.herdrStub = {
     this.calls = [];
     this.editors = [];
     this.read = async () => "# Hola";
+    this.exec = noExec;
   },
 });
 
@@ -86,6 +91,7 @@ const modules = {
     export const run = (name, args) => { stub.calls.push([name, args]); };
     export const notify = (toast) => { stub.calls.push(["notify", toast]); };
     export const readTextFile = (path) => stub.read(path);
+    export const exec = (command, args, options) => stub.exec(command, args, options);
     export const watchFolder = (folder) => globalThis.watchStub(folder);
     export const checking = () => stub.checking;
     export const window = () => ({ visible: stub.visible });

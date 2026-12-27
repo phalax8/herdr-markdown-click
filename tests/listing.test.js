@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { herdr } from "./herdr.js";
+import { detectRepository, markdownFiles, splitNul } from "../mods/markdown-click/core.js";
+
+const { listMarkdown } = await import("../mods/markdown-click/listing.js");
+
+const relatives = (files) => files.map(({ relative }) => relative);
+
+test("la salida separada por NUL conserva espacios, tildes y saltos de línea", () => {
+  assert.deepEqual(splitNul("con espacio.md\0añó.MD\0a\nb.md\0"), ["con espacio.md", "añó.MD", "a\nb.md"]);
+  assert.deepEqual(splitNul(""), []);
+});
+
+test("una salida que no termina en NUL está cortada", () => {
+  assert.equal(splitNul("uno.md\0do"), null);
+});
+
+test("visor-markdown:R2.2 la lista trae rutas absolutas, sin repetidos ni borrados y en orden", () => {
+  const files = markdownFiles("C:\\proyecto", ["docs/b.md", "README.md", "añó.MD", "docs/b.md", "docs/borrado.md", "sub/módulo/a b.md"], ["docs/borrado.md"]);
+  assert.deepEqual(files, [
+    { relative: "añó.MD", path: "C:\\proyecto\\añó.MD" },
+    { relative: "docs/b.md", path: "C:\\proyecto\\docs\\b.md" },
+    { relative: "README.md", path: "C:\\proyecto\\README.md" },
+    { relative: "sub/módulo/a b.md", path: "C:\\proyecto\\sub\\módulo\\a b.md" },
+  ]);
+  assert.deepEqual(markdownFiles("C:\\proyecto", []), []);
+});
+
+test("las rutas absolutas se forman también en POSIX y en la raíz de una unidad", () => {
+  assert.equal(markdownFiles("/home/ana", ["docs/a\\b.md"])[0].path, "/home/ana/docs/a\\b.md");
+  assert.equal(markdownFiles("/", ["a.md"])[0].path, "/a.md");
+  assert.equal(markdownFiles("C:\\", ["a.md"])[0].path, "C:\\a.md");
+});
+
+test("solo entran ficheros .md, con cualquier combinación de mayúsculas", () => {
+  assert.deepEqual(relatives(markdownFiles("/p", ["a.md", "b.MD", "c.mdx", "d.md/e.txt", "modulo.md/", "md"])), ["a.md", "b.MD"]);
+});
+
+test("visor-markdown:R2.4 se descarta lo que queda fuera de la carpeta", () => {
+  assert.deepEqual(relatives(markdownFiles("/p", ["../a.md", "b/../../c.md", "/etc/d.md", "e..f/g..md"])), ["e..f/g..md"]);
+  assert.deepEqual(relatives(markdownFiles("C:\\p", ["..\\a.md", "D:/b.md", "\\\\servidor\\c.md", "ok.md"])), ["ok.md"]);
+});
+
+test("safe.directory es un error con su causa; los demás fallos indican una carpeta sin git", () => {
+  const stderr = "fatal: detected dubious ownership in repository\n\tgit config --global --add safe.directory C:/p\n";
+  assert.deepEqual(detectRepository({ code: 128, stdout: "", stderr }), { kind: "blocked", detail: stderr.trim() });
+  assert.deepEqual(detectRepository({ code: 0, stdout: "true\n", stderr: "" }), { kind: "repository" });
+  assert.deepEqual(detectRepository({ code: 128, stdout: "", stderr: "fatal: not a git repository" }), { kind: "unversioned" });
+  // Dentro de .git
+  assert.deepEqual(detectRepository({ code: 0, stdout: "false\n", stderr: "" }), { kind: "unversioned" });
+});
+
+/** Responde a la detección que hay un repositorio, y a `ls-files` con `listing`. */
+const repository = (listing) => async (_command, args) =>
+  args.includes("rev-parse") ? { code: 0, stdout: "true\n", stderr: "" } : listing(args);
+
+beforeEach(() => herdr.reset());
+
+test("visor-markdown:R6.1 todas las órdenes de git son de solo lectura", async () => {
+  const calls = [];
+  const answer = repository(() => ({ code: 0, stdout: "", stderr: "" }));
+  herdr.exec = (command, args, options) => {
+    calls.push({ command, args, options });
+    return answer(command, args);
+  };
+  assert.deepEqual(await listMarkdown("/p"), { files: [], partial: false });
+  assert.equal(calls.length, 4);
+  for (const { command, args, options } of calls) {
+    assert.equal(command, "git");
+    assert.deepEqual(args.slice(0, 3), ["--no-optional-locks", "-c", "core.fsmonitor=false"]);
+    assert.ok(["rev-parse", "ls-files"].includes(args[3]));
+    assert.deepEqual(options, { cwd: "/p" });
+  }
+});
+
+test("si git falla, tarda demasiado o su salida llega cortada, rechaza con la causa", async () => {
+  herdr.exec = repository(() => ({ code: 128, stdout: "", stderr: "fatal: índice dañado\n" }));
+  await assert.rejects(listMarkdown("/p"), { message: "Git no ha podido listar los ficheros: fatal: índice dañado" });
+  herdr.exec = repository(() => ({ code: 3, stdout: "", stderr: "" }));
+  await assert.rejects(listMarkdown("/p"), /código 3/);
+  herdr.exec = repository(() => { throw new Error("timed out"); });
+  await assert.rejects(listMarkdown("/p"), /Git no ha podido listar los ficheros: timed out/);
+  herdr.exec = repository(() => ({ code: 0, stdout: "a.md\0b.m", stderr: "" }));
+  await assert.rejects(listMarkdown("/p"), /cortada/);
+});
+
+test("rechaza si git no se fía de la carpeta, si no está versionada o si no hay git", async () => {
+  herdr.exec = async () => ({ code: 128, stdout: "", stderr: "fatal: … safe.directory …" });
+  await assert.rejects(listMarkdown("/p"), /safe\.directory/);
+  herdr.exec = async () => ({ code: 128, stdout: "", stderr: "fatal: not a git repository" });
+  await assert.rejects(listMarkdown("/p"), /no es un repositorio git/);
+  herdr.exec = async () => { throw new Error("program not found"); };
+  await assert.rejects(listMarkdown("/p"), /no es un repositorio git/);
+});
+
+// Con git de verdad, en un repositorio temporal.
+
+let root;
+let repo;
+const real = (command, args, options) =>
+  new Promise((done, fail) =>
+    execFile(command, args, { ...options, encoding: "utf8" }, (error, stdout, stderr) =>
+      typeof error?.code === "string" ? fail(error) : done({ code: error?.code ?? 0, stdout, stderr })));
+const git = async (cwd, ...args) => {
+  const { code, stderr } = await real("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "protocol.file.allow=always", "-c", "commit.gpgsign=false", ...args], { cwd });
+  assert.equal(code, 0, stderr);
+};
+const write = (folder, files) => {
+  for (const file of files) {
+    mkdirSync(join(folder, file, ".."), { recursive: true });
+    writeFileSync(join(folder, file), "texto\n");
+  }
+};
+
+before(async () => {
+  root = realpathSync.native(mkdtempSync(join(tmpdir(), "markdown-click-")));
+  const module = join(root, "origen");
+  repo = join(root, "repo");
+  write(module, ["dentro.md"]);
+  await git(module, "init", "-q");
+  await git(module, "add", ".");
+  await git(module, "commit", "-qm", "módulo");
+  write(repo, ["README.md", "con espacio.md", "añó.MD", "nota.mdx", "docs/x/seguido.md", "docs/borrado.md", "carpeta.md/no.txt", "ignorada/i.md"]);
+  writeFileSync(join(repo, ".gitignore"), "ignorada/\n*.tmp.md\n");
+  await git(repo, "init", "-q");
+  await git(repo, "submodule", "--quiet", "add", module, "modulo");
+  await git(repo, "add", ".");
+  await git(repo, "commit", "-qm", "repo");
+  rmSync(join(repo, "docs/borrado.md"));
+  write(repo, ["docs/nuevo.md", "docs/borrador.tmp.md"]);
+});
+after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+
+test("visor-markdown:R2.2 visor-markdown:R2.7 un repositorio lista los seguidos y los nuevos, no los ignorados ni los borrados", async () => {
+  herdr.exec = real;
+  const { files, partial } = await listMarkdown(repo);
+  assert.deepEqual(relatives(files), ["añó.MD", "con espacio.md", "docs/nuevo.md", "docs/x/seguido.md", "modulo/dentro.md", "README.md"]);
+  assert.equal(partial, false);
+  for (const { path } of files) assert.equal(readFileSync(path, "utf8").trim(), "texto");
+});
+
+test("visor-markdown:R2.4 desde una subcarpeta solo salen sus ficheros, relativos a ella", async () => {
+  herdr.exec = real;
+  const { files } = await listMarkdown(join(repo, "docs"));
+  assert.deepEqual(files, [
+    { relative: "nuevo.md", path: join(repo, "docs", "nuevo.md") },
+    { relative: "x/seguido.md", path: join(repo, "docs", "x", "seguido.md") },
+  ]);
+});
+
+test("visor-markdown:R6.1 listar no toca el índice de git ni los ficheros", async () => {
+  herdr.exec = real;
+  const stamps = () => [".git/index", "README.md", "docs/nuevo.md"].map((file) => statSync(join(repo, file)).mtimeMs);
+  const before = stamps();
+  await listMarkdown(repo);
+  assert.deepEqual(stamps(), before);
+});

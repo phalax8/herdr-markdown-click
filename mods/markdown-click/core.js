@@ -32,13 +32,15 @@ export function sameState(/** @type {DocumentState} */ a, /** @type {DocumentSta
   return a.phase === b.phase && a.text === b.text && a.problem?.kind === b.problem?.kind && a.problem?.detail === b.problem?.detail;
 }
 
+const isWindowsPath = (/** @type {string} */ path) => /^([a-z]:[\\/]|\\\\)/i.test(path);
+
 /**
  * Nombre y carpeta de una ruta absoluta. La barra invertida solo separa en rutas
  * de Windows: en POSIX puede formar parte de un nombre.
  * @param {string} file
  */
 export function splitPath(file) {
-  const windows = /^([a-z]:[\\/]|\\\\)/i.test(file);
+  const windows = isWindowsPath(file);
   const cut = windows ? Math.max(file.lastIndexOf("/"), file.lastIndexOf("\\")) : file.lastIndexOf("/");
   const root = cut === 0 || (windows && cut === 2 && file[1] === ":");
   return { name: file.slice(cut + 1), folder: file.slice(0, root ? cut + 1 : Math.max(cut, 0)) };
@@ -279,3 +281,55 @@ function destinationEnd(text, start, budget) {
   }
   return -1;
 }
+
+/**
+ * @typedef {{ code: number, stdout: string, stderr: string }} ExecResult
+ * @typedef {{ path: string, relative: string }} MarkdownFile `path` es absoluta.
+ * @typedef {{ files: MarkdownFile[], partial: boolean }} Listing
+ */
+
+/**
+ * Qué dice `git rev-parse --is-inside-work-tree` de una carpeta. Con `safe.directory`, git se
+ * niega a leer el repositorio y no se puede saber qué ignora: es un error, no una carpeta sin git.
+ * @param {ExecResult} result
+ * @returns {{ kind: "repository" | "unversioned" } | { kind: "blocked", detail: string }}
+ */
+export function detectRepository({ code, stdout, stderr }) {
+  if (code === 0 && stdout.trim() === "true") return { kind: "repository" };
+  if (code !== 0 && stderr.includes("safe.directory")) return { kind: "blocked", detail: stderr.trim() };
+  return { kind: "unversioned" };
+}
+
+/**
+ * Los elementos de una salida separada por NUL. Cada uno termina en NUL: si falta el último,
+ * la salida está cortada y se devuelve `null`.
+ * @param {string} output
+ */
+export function splitNul(output) {
+  if (output === "") return [];
+  return output.endsWith("\0") ? output.slice(0, -1).split("\0") : null;
+}
+
+/**
+ * Los `.md` de una carpeta a partir de rutas relativas a ella, con "/" como separador:
+ * sin repetidos, sin los borrados del disco, sin rutas de fuera y en orden.
+ * @param {string} folder ruta absoluta
+ * @param {string[]} paths
+ * @param {string[]} [deleted]
+ * @returns {MarkdownFile[]}
+ */
+export function markdownFiles(folder, paths, deleted = []) {
+  const windows = isWindowsPath(folder);
+  const separator = windows ? "\\" : "/";
+  const base = folder.endsWith("/") || (windows && folder.endsWith("\\")) ? folder : folder + separator;
+  const inside = (/** @type {string} */ path) =>
+    !path.startsWith("/") && !(windows && isWindowsPath(path)) && !path.split(windows ? /[\\/]/ : "/").includes("..");
+  const gone = new Set(deleted);
+  return [...new Set(paths)]
+    .filter((path) => /\.md$/i.test(path) && !gone.has(path) && inside(path))
+    .map((relative) => ({ relative, path: base + (windows ? relative.replaceAll("/", separator) : relative), key: relative.toLowerCase() }))
+    .sort((a, b) => compare(a.key, b.key) || compare(a.relative, b.relative))
+    .map(({ path, relative }) => ({ path, relative }));
+}
+
+const compare = (/** @type {string} */ a, /** @type {string} */ b) => (a < b ? -1 : a > b ? 1 : 0);

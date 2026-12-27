@@ -59,15 +59,15 @@ owners: [Jose Manuel Aceituno]
     - [x] **T5.9** Actualizar el `EditorState` con `set_value` sin cambiar `mode`
     - [x] **T5.10** Comprobar en la aplicación, en ambos modos, la edición externa, el reemplazo por renombrado, la eliminación y la recreación, y anotar si se pierde la posición de lectura (la vista renderizada no vuelve al principio al actualizarse; el código fuente vuelve a la línea 1, porque `EditorState` no permite leer ni restaurar el desplazamiento: límite aceptado, se documenta en T9.2)
     - [x] **T5.11** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
-- [ ] **T6** Listar los ficheros `.md` de un repositorio git · _R2.2, R2.4, R2.7, R6.1_ · depende de: T1
-    - [ ] **T6.1** Añadir a `core.js` la interpretación de salidas separadas por NUL, la resta de borrados, la eliminación de duplicados, la conversión a rutas absolutas y el orden por `relative`
-    - [ ] **T6.2** Descartar en `core.js` cualquier ruta que quede fuera de la carpeta
-    - [ ] **T6.3** Añadir a `core.js` la clasificación del fallo de detección: `safe.directory` es un error con causa y los demás indican una carpeta no versionada
-    - [ ] **T6.4** Crear `mods/markdown-click/listing.js` con `listMarkdown(folder)`, la detección con `git rev-parse` y las tres órdenes `git ls-files`, todas con `--no-optional-locks -c core.fsmonitor=false`
-    - [ ] **T6.5** Rechazar con una causa legible si git falla, se agota el tiempo o se supera la salida máxima, y también, de forma provisional, si la carpeta no está versionada
-    - [ ] **T6.6** Probar las funciones puras con espacios, tildes, `.MD`, borrados, duplicados, submódulos y salida vacía
-    - [ ] **T6.7** Contrastar las órdenes con un repositorio temporal que tenga ficheros seguidos, nuevos, ignorados y borrados, también desde una subcarpeta
-    - [ ] **T6.8** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
+- [x] **T6** Listar los ficheros `.md` de un repositorio git · _R2.2, R2.4, R2.7, R6.1_ · depende de: T1
+    - [x] **T6.1** Añadir a `core.js` la interpretación de salidas separadas por NUL, la resta de borrados, la eliminación de duplicados, la conversión a rutas absolutas y el orden por `relative`
+    - [x] **T6.2** Descartar en `core.js` cualquier ruta que quede fuera de la carpeta
+    - [x] **T6.3** Añadir a `core.js` la clasificación del fallo de detección: `safe.directory` es un error con causa y los demás indican una carpeta no versionada
+    - [x] **T6.4** Crear `mods/markdown-click/listing.js` con `listMarkdown(folder)`, la detección con `git rev-parse` y las tres órdenes `git ls-files`, todas con `--no-optional-locks -c core.fsmonitor=false`
+    - [x] **T6.5** Rechazar con una causa legible si git falla, se agota el tiempo o se supera la salida máxima, y también, de forma provisional, si la carpeta no está versionada. Pendiente para T7.9: los límites reales de `exec` (tiempo y salida) solo se han probado con `herdr` simulado
+    - [x] **T6.6** Probar las funciones puras con espacios, tildes, `.MD`, borrados, duplicados, submódulos y salida vacía
+    - [x] **T6.7** Contrastar las órdenes con un repositorio temporal que tenga ficheros seguidos, nuevos, ignorados y borrados, también desde una subcarpeta. Límite: un `.md` borrado dentro de un submódulo sigue en la lista, porque `git ls-files --deleted` no entra en submódulos
+    - [x] **T6.8** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
 - [ ] **T7** Elegir y abrir un fichero desde la paleta de comandos · _R2.1, R2.2, R2.3, R2.5, R2.6, R2.8_ · depende de: T2, T6
     - [ ] **T7.1** Añadir a `mod.json` la entrada `palette` «Abrir fichero Markdown» con `mod.open`
     - [ ] **T7.2** Añadir a `core.js` `spaceFolder(space, panes)`, el filtro de la lista y el movimiento de la selección, con sus pruebas
