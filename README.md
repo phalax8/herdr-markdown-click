@@ -95,9 +95,9 @@ herdr-app check mods/markdown-click
 | R4.3, R4.4 | Borrarlo y volver a crearlo | Aparece el aviso y después se retira | Correcto |
 | R5.1, R5.2, R5.3 | Pulsar el botón dos veces | Alterna en ambos sentidos | Correcto |
 | R5.4 | Ver el código fuente | Texto literal | Correcto |
-| R6.1 | Usar el visor y la lista, y mirar `git status` | Ningún fichero cambia | Pendiente |
+| R6.1 | Usar el visor y la lista, y mirar `git status` | Ningún fichero cambia | Correcto |
 | R6.2, R6.3 | Intentar escribir, pegar, cortar y guardar | No es posible | Correcto |
-| — | Reiniciar herdr-app con un fichero abierto | El panel reaparece con su fichero | Pendiente |
+| — | Reiniciar herdr-app con un fichero abierto | El panel reaparece con su fichero | Correcto |
 
 ## Licencia
 

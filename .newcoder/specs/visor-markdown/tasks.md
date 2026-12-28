@@ -89,13 +89,13 @@ owners: [Jose Manuel Aceituno]
     - [x] **T8.7** Comprobar en la aplicación una carpeta sin git con subcarpetas, una vacía, una ilegible y una con un enlace a otra carpeta de fuera
     - [x] **T8.8** Anotar qué sistemas no se han podido probar. Probado con PowerShell en Windows 11 y con `find` en WSL (Arch Linux), fuera de la aplicación. Sin probar: macOS, Linux de escritorio y herdr-app con WSL activo
     - [x] **T8.9** Ejecutar `npm test` y `herdr-app check mods/markdown-click`
-- [ ] **T9** Completar la guía y verificar todos los requisitos en la aplicación · _transversal_ · depende de: T2, T5, T8
+- [x] **T9** Completar la guía y verificar todos los requisitos en la aplicación · _transversal_ · depende de: T2, T5, T8
     - [x] **T9.1** Completar `README.md` con el uso desde la terminal y la paleta, el teclado del selector y la actualización automática
     - [x] **T9.2** Documentar los límites: 1 MiB y UTF-8, imágenes y HTML sin cargar, pérdida de la posición de lectura en el código fuente al actualizarse, submódulos y repositorios anidados, `git` necesario para excluir ignorados, y nombres sueltos o rutas con barra invertida
     - [x] **T9.3** Avisar en `README.md` de que una disposición duplicada deja de recibir las mejoras de `main`
     - [x] **T9.4** Añadir a `README.md` una lista de comprobación manual por requisito
-    - [ ] **T9.5** Recorrer la lista en la aplicación con `herdr-app status` y `herdr-app shot`, y registrar el resultado de cada criterio
-    - [ ] **T9.6** Comprobar con `git status` y las fechas de modificación que usar el visor y el selector no cambia ningún fichero del proyecto
-    - [ ] **T9.7** Comprobar que el visor reaparece con su fichero al reiniciar herdr-app
+    - [x] **T9.5** Recorrer la lista en la aplicación con `herdr-app status` y `herdr-app shot`, y registrar el resultado de cada criterio. Resultados en `README.md`. Siguen probados solo con `herdr` simulado: una terminal o un space de otra máquina, ningún space activo, una terminal sin panel y el estado «Cargando…». Los límites reales de `exec` se han medido en la aplicación: rechaza al agotar el tiempo y corta la salida a 8 MiB sin avisar
+    - [x] **T9.6** Comprobar con `git status` y las fechas de modificación que usar el visor y el selector no cambia ningún fichero del proyecto
+    - [x] **T9.7** Comprobar que el visor reaparece con su fichero al reiniciar herdr-app
     - [x] **T9.8** Actualizar `AGENTS.md`, que todavía indica que no hay código, con la estructura del mod y `npm test`
-    - [ ] **T9.9** Ejecutar por última vez `npm test` y `herdr-app check mods/markdown-click`
+    - [x] **T9.9** Ejecutar por última vez `npm test` y `herdr-app check mods/markdown-click`
