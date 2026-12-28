@@ -32,7 +32,7 @@ Plugin para **herdr-app** (la aplicación de escritorio de Herdr) que permite ve
 - `npm test` tras cada cambio. El nombre de cada test lleva el criterio que prueba (`visor-markdown:R1.2`).
 - `herdr-app check <carpeta del mod>` tras cada cambio. No prueba los estados asíncronos: pruébalo también en la aplicación.
 - `herdr-app status` muestra los errores de la ventana y `herdr-app shot` guarda una captura.
-- La lista de comprobación manual está en `README.md`.
+- La lista de comprobación manual está en `README.es.md`.
 
 ## Convenciones
 
